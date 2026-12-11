@@ -86,6 +86,36 @@ scripts/run_brain.sh
 The knowledge base **must** be re-ingested: embeddings written by the hash
 backend are not comparable with e5 vectors.
 
+## Lemonade server (AMD laptop)
+
+The laptop at `192.168.51.233` serves an OpenAI-compatible API on port 13305.
+It only listens on the LAN after:
+
+```bash
+lemonade-server config set host=0.0.0.0 max_loaded_models=2 auto_evict=true
+```
+
+`max_loaded_models` counts per model type, so an LLM and Whisper do not evict
+each other. Smoke test it from any box on the venue network:
+
+```bash
+curl -s -m 60 -H "Authorization: Bearer $LEMONADE_API_KEY" -H 'Content-Type: application/json' -d '{"model":"Gemma-4-E2B-it-GGUF","messages":[{"role":"user","content":"Reply with JSON only: {\"ok\": true}"}],"max_tokens":200,"reasoning_effort":"none"}' http://192.168.51.233:13305/api/v1/chat/completions
+```
+
+Three things that bite:
+
+* **Hidden thinking eats the budget.** Gemma-4 and Qwen3.5 otherwise return
+  `finish_reason: "length"` with `content: ""` and the whole answer in
+  `reasoning_content`, so every JSON parse fails. `brain/app/ai/llm.py` sends
+  `reasoning_effort: "none"` plus `chat_template_kwargs.enable_thinking: false`
+  on every call and reads `reasoning_content` as a fallback.
+* **`/embeddings` returns 501** unless llamacpp is started with `--embeddings`.
+  We never call it: embeddings run locally through `sentence-transformers`
+  (`EMBED_BACKEND=live`), or through the hash backend when that is not
+  installed.
+* **The link is slow.** ~120 ms RTT with 150 ms spikes on venue Wi-Fi, worse as
+  the room fills, hence `LLM_TIMEOUT_S=90`.
+
 ## Repository map
 
 ```

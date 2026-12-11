@@ -93,6 +93,14 @@ def render(name: str, variables: dict[str, Any]) -> str:
 
 SYSTEM_JSON = "You are a precise JSON API. You answer with one JSON object and nothing else."
 
+# Gemma-4 and Qwen3.5 otherwise burn the whole token budget on hidden thinking
+# and come back with finish_reason="length" and content="". Both switches do the
+# same job; send both because the server names it differently across builds.
+NO_THINKING: dict[str, Any] = {
+    "reasoning_effort": "none",
+    "chat_template_kwargs": {"enable_thinking": False},
+}
+
 
 async def chat(
     messages: list[dict],
@@ -113,14 +121,28 @@ async def chat(
                 messages=messages,
                 temperature=temperature,
                 max_tokens=max_tokens,
+                extra_body=NO_THINKING,
             )
         except Exception as exc:
             raise AIError(str(exc)) from exc
     ms = (time.perf_counter() - started) * 1000
     _stats["calls"] += 1
     _stats["total_ms"] += ms
+    message = response.choices[0].message
+    text = (message.content or "").strip()
+    if not text:
+        # Reasoning models can still spend the budget on hidden thinking and
+        # return content="" with everything in reasoning_content. Use it rather
+        # than failing the parse.
+        text = (getattr(message, "reasoning_content", None) or "").strip()
+        finish = getattr(response.choices[0], "finish_reason", None)
+        log.warning(
+            "llm model=%s ms=%d empty content (finish_reason=%s, reasoning=%d chars)",
+            used, ms, finish, len(text),
+        )
+        return text
     log.info("llm model=%s ms=%d ok", used, ms)
-    return response.choices[0].message.content or ""
+    return text
 
 
 _JSON_RE = re.compile(r"\{.*\}", re.S)
@@ -154,7 +176,7 @@ async def chat_json(
     last: Exception | None = None
     while attempt <= retries:
         try:
-            raw = await chat(messages, model=model, max_tokens=700)
+            raw = await chat(messages, model=model, max_tokens=900)
             return schema.model_validate(_parse_json(raw))
         except (AIError, ValidationError) as exc:
             last = exc

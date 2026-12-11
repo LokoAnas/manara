@@ -11,7 +11,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(REPO_ROOT / ".env", REPO_ROOT / ".env.example"),
+        # pydantic-settings: the LAST file wins, so .env must come second —
+        # otherwise the committed .env.example silently overrides local settings.
+        env_file=(REPO_ROOT / ".env.example", REPO_ROOT / ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
