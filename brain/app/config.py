@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     lemonade_api_key: str = "lemonade"
     llm_model_performance: str = "Qwen3.5-9B-GGUF"
     llm_model_saver: str = "Qwen3.5-4B-GGUF"
+    stt_preview_model: str = ""  # optional faster model for partial captions
     stt_model: str = "Whisper-Large-v3-Turbo"
     embed_model: str = "intfloat/multilingual-e5-small"
     piper_voices_dir: str = "./data/voices"

@@ -83,10 +83,11 @@ export class InlineRecorder {
   }
 }
 
-export async function transcribe(recording: Recording, lang: string, signal?: AbortSignal) {
+export async function transcribe(recording: Recording, lang: string, signal?: AbortSignal, partial = false) {
   const form = new FormData();
   form.append("file", recording.blob, recording.filename);
   form.append("lang", lang);
+  if (partial) form.append("partial", "true");
   const res = await fetch("/api/audio", { method: "POST", body: form, signal });
   if (!res.ok) throw new Error("stt_failed");
   return (await res.json()) as { transcript: string; simulated?: boolean };

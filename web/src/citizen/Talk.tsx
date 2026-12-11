@@ -72,6 +72,13 @@ export function Talk() {
               {t("talk.interrupt")}
             </GhostButton>
           )}
+          {view.draft !== undefined && (
+            <p className="border-s-4 border-beacon bg-sheet p-3 text-xl leading-snug [overflow-wrap:anywhere]" aria-live="off">
+              <strong>{t("talk.you")} · </strong>
+              <bdi>{view.draft.length > 180 ? "…" + view.draft.slice(-180) : view.draft}</bdi>
+              <span aria-hidden className="ms-1 inline-block h-5 w-0.5 animate-pulse bg-ink align-middle motion-reduce:animate-none" />
+            </p>
+          )}
           {view.warning && <p role="alert">{t(view.warning)}</p>}
           {view.simulated && <p className="font-bold">{t("app.simulated")}</p>}
           {view.question && (

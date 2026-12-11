@@ -22,7 +22,13 @@ def test_local_config_overrides_template(tmp_path, monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_whisper_upload_and_cleanup(tmp_path, monkeypatch):
+@pytest.mark.parametrize("partial,preview,expected", [
+    (True, "Whisper-Tiny", "Whisper-Tiny"),
+    (True, "", "Whisper-Large-v3-Turbo"),
+    (False, "Whisper-Tiny", "Whisper-Large-v3-Turbo"),
+])
+async def test_whisper_upload_and_cleanup(tmp_path, monkeypatch, partial, preview, expected):
+    monkeypatch.setattr(settings, "stt_preview_model", preview)
     monkeypatch.setattr(settings, "ai_mode", "live")
     source = tmp_path / "input.webm"
     wav = tmp_path / "converted.wav"
@@ -31,12 +37,12 @@ async def test_whisper_upload_and_cleanup(tmp_path, monkeypatch):
 
     async def post(client, url, *, data, files, headers):
         assert url.endswith("/audio/transcriptions")
-        assert data == {"model": "Whisper-Large-v3-Turbo", "language": "de"}
+        assert data == {"model": expected, "language": "de"}
         assert files["file"][1].read() == b"test"
         return SimpleNamespace(raise_for_status=lambda: None, json=lambda: {"text": " Hallo "})
 
     monkeypatch.setattr(stt.httpx.AsyncClient, "post", post)
-    assert await stt.transcribe(source, "de-LS") == "Hallo"
+    assert await stt.transcribe(source, "de-LS", partial=partial) == "Hallo"
     assert not wav.exists()
 
 

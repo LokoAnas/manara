@@ -52,7 +52,9 @@ async def streets() -> dict:
 
 # --------------------------------------------------------------------------- #
 @router.post("/audio")
-async def audio(file: UploadFile = File(...), lang: str = Form("de")) -> dict:
+async def audio(
+    file: UploadFile = File(...), lang: str = Form("de"), partial: bool = Form(False),
+) -> dict:
     suffix = Path(file.filename or "rec.webm").suffix.lower() or ".webm"
     if suffix not in SUPPORTED_UPLOAD:
         suffix = ".webm"
@@ -60,7 +62,7 @@ async def audio(file: UploadFile = File(...), lang: str = Form("de")) -> dict:
     tmp = Path(tempfile.gettempdir()) / f"lf-{audio_id}{suffix}"
     tmp.write_bytes(await file.read())
     try:
-        transcript = await transcribe(tmp, lang)
+        transcript = await transcribe(tmp, lang, partial=partial)
     except AIError as exc:
         log.warning("transcription failed: %s", exc)
         raise HTTPException(

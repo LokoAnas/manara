@@ -40,14 +40,15 @@ async def to_wav16k(src: Path) -> Path:
     return dst
 
 
-async def transcribe(wav_path: Path, lang: str | None = None) -> str:
+async def transcribe(wav_path: Path, lang: str | None = None, *, partial: bool = False) -> str:
     if settings.is_mock:
         await asyncio.sleep(0.4)
         return mock_transcript(lang)
 
     wav = await to_wav16k(Path(wav_path))
     url = settings.lemonade_base_url.rstrip("/") + "/audio/transcriptions"
-    data = {"model": settings.stt_model}
+    model = settings.stt_preview_model if partial and settings.stt_preview_model else settings.stt_model
+    data = {"model": model}
     if lang:
         data["language"] = lang.split("-")[0]
     try:

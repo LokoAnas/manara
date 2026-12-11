@@ -82,8 +82,11 @@ submits the transcript automatically and reads the validated answer aloud.
 Speak over the answer or tap Interrupt to take the next turn. Use headphones
 if the device picks up its own speaker.
 
-After each pause, the transcript shows the recognized question while the
-answer is being prepared. It keeps the latest exchange and a brief preview
+During speech the browser sends a first audio preview after about 0.6 seconds,
+then refreshes it roughly every 0.8 seconds as recognition allows. Draft words
+can change. Only the final transcript goes to the question service. Set
+`STT_PREVIEW_MODEL` to a faster installed multilingual recognizer if needed.
+By default the preview shares the final Whisper model. Mock mode skips drafts. It keeps the latest exchange and a brief preview
 of the previous one on screen until the conversation ends.
 
 The last four exchanges are sent with each follow-up to resolve references.

@@ -6,10 +6,11 @@ import { runInNewContext } from "node:vm";
 function microphone() {
   let Capture;
   const messages = [];
+  const previews = [];
   runInNewContext(readFileSync(new URL("../public/turn-capture.js", import.meta.url), "utf8"), {
     sampleRate: 16000,
     AudioWorkletProcessor: class {
-      port = { postMessage: (data) => messages.push(data) };
+      port = { postMessage: (data) => data.preview ? previews.push(data.preview) : messages.push(data) };
     },
     registerProcessor: (_, processor) => { Capture = processor; },
   });
@@ -19,7 +20,7 @@ function microphone() {
     const samples = new Float32Array(Math.round(seconds * 16000)).fill(level);
     for (let i = 0; i < samples.length; i += 128) capture.process([[samples.subarray(i, i + 128)]]);
   };
-  return { messages, mode, feed };
+  return { messages, previews, mode, feed };
 }
 
 test("silence and brief noise never submit a question", () => {
@@ -82,4 +83,24 @@ test("steady background sound and brief clicks do not hold the turn open", () =>
   feed(0.6, 0.1);
   feed(1.2, 0.015);
   assert.equal(messages.length, 4);
+});
+
+test("draft audio arrives before the pause and resets between turns", () => {
+  const { mode, feed, messages, previews } = microphone();
+  mode("listening");
+  feed(0.6, 0.1);
+  assert.equal(previews.length, 1);
+  assert.equal(previews[0].length, 9600);
+  feed(0.8, 0.2);
+  assert.equal(previews.length, 2);
+  assert.equal(previews[1].length, 12800);
+  assert.deepEqual(messages, ["voice"]);
+  feed(1.2, 0);
+  assert.equal(messages[1].length, 41600);
+  assert.equal(messages[1][9600], previews[1][0]);
+  mode("listening");
+  feed(0.6, 0.3);
+  assert.equal(previews.length, 3);
+  assert.equal(previews[2].length, 9600);
+  assert.ok(previews[2].every((v) => v > 0.29));
 });

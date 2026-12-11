@@ -4,7 +4,7 @@
  * /api/notices: network-first with a cached copy as the fallback.
  * Everything else on /api: network only — stale case data would be dangerous.
  */
-const SHELL = "lf-shell-v5";
+const SHELL = "lf-shell-v6";
 const DATA = "lf-data-v1";
 
 self.addEventListener("install", (event) => {

@@ -14,6 +14,7 @@ class TurnCapture extends AudioWorkletProcessor {
     this.mode = mode;
     this.frames = [];
     this.active = false;
+    this.previewOffset = 0;
     this.voiceLevel = 0;
     this.continuation = 0;
     this.tailNoise = 0;
@@ -57,6 +58,17 @@ class TurnCapture extends AudioWorkletProcessor {
       this.tailNoise = 0;
     } else if (!speech) {
       this.tailNoise += Math.min(rms, 0.025);
+    }
+    // Transfer only new audio to the main thread. Retain the original frames
+    // for the authoritative full utterance, including any short pauses.
+    const count = this.frames.length - this.previewOffset;
+    if (count >= (this.previewOffset ? 40 : 30) && this.quiet < 12) {
+      const chunk = new Float32Array(count * this.frame.length);
+      for (let i = 0; i < count; i++) {
+        chunk.set(this.frames[this.previewOffset + i], i * this.frame.length);
+      }
+      this.previewOffset = this.frames.length;
+      this.port.postMessage({ preview: chunk }, [chunk.buffer]);
     }
     // 60 frames of 20 ms each. Carry the room level into the next turn.
     if (this.quiet >= 60) {

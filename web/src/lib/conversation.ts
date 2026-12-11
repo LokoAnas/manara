@@ -5,6 +5,7 @@ import { wav } from "./turnAudio";
 type Turn = { question: string; answer: string };
 export type ConversationView = {
   phase: "opening" | "listening" | "voice" | "transcribing" | "thinking" | "preparing" | "speaking";
+  draft?: string;
   previous?: Turn;
   question?: string;
   result?: AskResult;
@@ -25,6 +26,8 @@ export class Conversation {
   private player?: AudioBufferSourceNode;
   private job = new AbortController();
   private timer?: number;
+  private preview?: AbortController;
+  private draftAudio = new Float32Array(0);
   private history: Turn[] = [];
   private closed = false;
   private lang: string;
@@ -68,7 +71,9 @@ export class Conversation {
         if (data === "voice") {
           window.clearTimeout(this.timer);
           this.stopPlayback();
-          this.show({ phase: "voice", warning: undefined });
+          this.show({ phase: "voice", warning: undefined, draft: "" });
+        } else if (data.preview instanceof Float32Array) {
+          this.addPreview(data.preview);
         } else if (data instanceof Float32Array) {
           void this.turn(data);
         }
@@ -82,7 +87,7 @@ export class Conversation {
   private listen(warning?: string) {
     if (this.closed) return;
     this.capture?.port.postMessage("listening");
-    this.show({ phase: "listening", warning });
+    this.show({ phase: "listening", warning, draft: undefined });
     window.clearTimeout(this.timer);
     this.timer = window.setTimeout(() => this.end("talk.idle"), 60000);
   }
@@ -103,7 +108,41 @@ export class Conversation {
     }
   }
 
+  private addPreview(chunk: Float32Array) {
+    const next = new Float32Array(this.draftAudio.length + chunk.length);
+    next.set(this.draftAudio);
+    next.set(chunk, this.draftAudio.length);
+    this.draftAudio = next;
+    if (!this.preview) void this.caption(next);
+  }
+
+  // At most one draft request per session at a time. If speech arrives faster
+  // than the local recognizer, skip directly to the latest available snapshot.
+  private async caption(samples: Float32Array) {
+    const job = new AbortController();
+    this.preview = job;
+    try {
+      const data = await transcribe(wav(samples, this.context.sampleRate), this.lang, job.signal, true);
+      const draft = data.transcript.trim();
+      if (!job.signal.aborted && draft && !data.simulated) this.show({ draft });
+    } catch {
+      // A missed preview must never prevent final transcription.
+    } finally {
+      if (this.preview === job) {
+        this.preview = undefined;
+        if (this.draftAudio !== samples) void this.caption(this.draftAudio);
+      }
+    }
+  }
+
+  private clearPreview() {
+    this.preview?.abort();
+    this.preview = undefined;
+    this.draftAudio = new Float32Array(0);
+  }
+
   private async turn(samples: Float32Array) {
+    this.clearPreview();
     this.job.abort();
     this.job = new AbortController();
     const { signal } = this.job;
@@ -118,7 +157,7 @@ export class Conversation {
       const question = data.transcript.trim();
       if (!question) return this.listen("talk.failed");
       this.show({
-        phase: "thinking", question, simulated: data.simulated,
+        phase: "thinking", draft: undefined, question, simulated: data.simulated,
         previous: this.history[this.history.length - 1], result: undefined,
       });
       const result = await request<AskResult>("/api/ask", {
@@ -169,6 +208,7 @@ export class Conversation {
 
   close() {
     this.closed = true;
+    this.clearPreview();
     window.clearTimeout(this.timer);
     this.job.abort();
     this.stopPlayback();
