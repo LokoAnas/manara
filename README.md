@@ -65,6 +65,7 @@ brain/.venv/bin/python scripts/check_env.py        # ffmpeg, Lemonade, voices, D
 cd brain && .venv/bin/python -m pytest tests -q    # 58 unit tests
 brain/.venv/bin/python scripts/smoke_test.py       # the whole PLAN §2 demo
 brain/.venv/bin/python scripts/eval_retrieval.py   # 25-question retrieval eval
+brain/.venv/bin/python scripts/kb_demo.py          # English KB + SIMULATED incidents, 12 sample questions
 ```
 
 `smoke_test.py` walks the demo story: ask in German and Arabic, the no-info
@@ -190,4 +191,8 @@ Additions to PLAN §4. Nothing was removed or renamed.
 | `POST /api/staff/power/override` | staff force a power mode (WP8 asks for it, §4.4 had no route) |
 | `GET /api/staff/announcements`, `GET /api/staff/sync/history` | lists for the dashboard |
 | `POST /api/demo/bundle` | regenerate the Steglitz `.lfb` from the dashboard |
+| `data/kb/*.json` (English KB) | ingest reads JSON next to markdown; every entry has a source name + URL (BBK, Berlin.de, DRK) |
+| `data/scenario/incidents.json`, `GET /api/incidents` | 10 fictional incidents, always labelled `SIMULATED – NOT A REAL INCIDENT`; matched into Ask answers, never into rumour checks |
+| Ask `sources[]`: `reliability`, `source_name`, `source_url`, `is_simulated` | residents see where guidance comes from and which items are simulated |
+| `.env`: `INCIDENT_MIN_SCORE_HASH/LIVE` | incidents need a closer match than KB text |
 | flyer takes `?pin=` | it opens in a new browser tab, which cannot send a header |

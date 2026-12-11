@@ -47,6 +47,9 @@ class Settings(BaseSettings):
     kb_min_score_hash: float = 0.12
     kb_min_score_live: float = 0.78
     kb_min_score_server: float = 0.33
+    incident_min_score_hash: float = 0.3
+    incident_min_score_live: float = 0.8
+    incident_min_score_server: float = 0.42
     cluster_join_hash: float = 0.55
     cluster_join_live: float = 0.82
     cluster_join_server: float = 0.60
@@ -87,6 +90,14 @@ class Settings(BaseSettings):
             "hash": self.kb_min_score_hash,
             "server": self.kb_min_score_server,
         }.get(self.embed_backend_resolved, self.kb_min_score_live)
+
+    @property
+    def incident_min_score(self) -> float:
+        """Simulated incidents need a closer match than KB text."""
+        return {
+            "hash": self.incident_min_score_hash,
+            "server": self.incident_min_score_server,
+        }.get(self.embed_backend_resolved, self.incident_min_score_live)
 
     @property
     def cluster_join_threshold(self) -> float:

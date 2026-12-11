@@ -101,7 +101,17 @@ export type Notice = {
   ticker: string;
 };
 
-export type Source = { id: string; type: "notice" | "kb"; title: string; snippet: string };
+export type Source = {
+  id: string;
+  type: "notice" | "kb" | "incident";
+  title: string;
+  snippet: string;
+  reliability?: "official_notice" | "verified_guidance" | "simulated_incident";
+  source_name?: string;
+  source_url?: string;
+  /** true for fictional demo incidents; their title starts with the SIMULATED label */
+  is_simulated?: boolean;
+};
 
 export type AskResult = {
   question_id: number;

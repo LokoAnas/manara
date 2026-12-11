@@ -1,0 +1,93 @@
+{
+  "doc_id": "en_emergency_first_aid",
+  "title": "Emergency numbers and basic first aid",
+  "lang": "en",
+  "reliability": "verified_guidance",
+  "note": "Basic orientation only, no medical treatment advice and no medication doses. In any acute emergency call 112 or tell the Leuchtturm staff immediately.",
+  "entries": [
+    {
+      "id": "numbers-112-110",
+      "title": "Emergency numbers 112 and 110",
+      "text": "Call 112 for the fire brigade and ambulance. Call 110 for the police. If no phone works, go to the nearest Katastrophenschutz-Leuchtturm: emergency calls can be made there. Say where you are, what happened and how many people are hurt.",
+      "keywords": [
+        "112",
+        "110",
+        "emergency number",
+        "ambulance",
+        "police",
+        "fire brigade",
+        "call"
+      ],
+      "source": {
+        "name": "Senatsverwaltung für Inneres und Sport Berlin – Wichtige Rufnummern",
+        "url": "https://www.berlin.de/katastrophenschutz/service/wichtige-rufnummern/wichtige-rufnummern-1279430.php"
+      }
+    },
+    {
+      "id": "numbers-non-emergency",
+      "title": "Other useful numbers",
+      "text": "For a doctor when it is not life-threatening, call the medical on-call service 116117. For poisoning in Berlin, call the poison emergency line 030 19240. For police advice that is not an emergency, the Berlin police citizen phone is 030 4664 4664. In a life-threatening situation always call 112.",
+      "keywords": [
+        "116117",
+        "doctor",
+        "poison",
+        "police advice",
+        "number",
+        "hotline"
+      ],
+      "source": {
+        "name": "116117 Patientenservice; Giftnotruf der Charité; Berlin.de – Wichtige Rufnummern",
+        "url": "https://www.berlin.de/katastrophenschutz/service/wichtige-rufnummern/wichtige-rufnummern-1279430.php"
+      }
+    },
+    {
+      "id": "firstaid-unconscious",
+      "title": "Someone is unconscious but breathing",
+      "text": "Speak to the person loudly and gently shake their shoulders. If they do not react but are breathing normally, put them in the recovery position so the airway stays free. Get help immediately: call 112 or tell the Leuchtturm staff. Stay with the person and check their breathing until help arrives.",
+      "keywords": [
+        "unconscious",
+        "recovery position",
+        "breathing",
+        "collapsed",
+        "fainted"
+      ],
+      "source": {
+        "name": "Deutsches Rotes Kreuz – Stabile Seitenlage",
+        "url": "https://www.drk.de/hilfe-in-deutschland/erste-hilfe/stabile-seitenlage/"
+      }
+    },
+    {
+      "id": "firstaid-not-breathing",
+      "title": "Someone is not breathing",
+      "text": "If a person does not react and is not breathing normally, call 112 at once or send someone to the Leuchtturm staff. Start chest compressions: press hard and fast in the middle of the chest. Continue until help arrives or the person starts breathing. Ask other people to help and to look for a defibrillator (AED).",
+      "keywords": [
+        "not breathing",
+        "cpr",
+        "resuscitation",
+        "heart",
+        "chest compressions",
+        "aed"
+      ],
+      "source": {
+        "name": "Deutsches Rotes Kreuz – Herz-Lungen-Wiederbelebung",
+        "url": "https://www.drk.de/hilfe-in-deutschland/erste-hilfe/herz-lungen-wiederbelebung/"
+      }
+    },
+    {
+      "id": "firstaid-cold",
+      "title": "Signs that someone is too cold",
+      "text": "Strong shivering, cold skin and first agitation, later calm, can be signs of hypothermia. Call 112 or tell the Leuchtturm staff. Bring the person to a warm place and warm them up slowly: remove wet, cold clothes and wrap them in warm blankets. Do not rub the body and do not use a hot-water bottle; if the person is awake, give a warm, sweet drink.",
+      "keywords": [
+        "hypothermia",
+        "too cold",
+        "shivering",
+        "freezing",
+        "elderly"
+      ],
+      "source": {
+        "name": "Deutsches Rotes Kreuz – Erfrierungen und Unterkühlungen",
+        "url": "https://www.drk.de/hilfe-in-deutschland/erste-hilfe/erfrierungen-und-unterkuehlungen/"
+      }
+    }
+  ]
+}

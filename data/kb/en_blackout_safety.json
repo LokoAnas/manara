@@ -1,0 +1,69 @@
+{
+  "doc_id": "en_blackout_safety",
+  "title": "Power outage: safety and daily life",
+  "lang": "en",
+  "reliability": "verified_guidance",
+  "note": "Written for the Leuchtfeuer prototype as a short English summary of public guidance. Check the linked source for the full official text.",
+  "entries": [
+    {
+      "id": "blackout-what-happens",
+      "title": "What stops working in a power outage",
+      "text": "In a power outage the fridge, stove, lights and heating can stop working. Tap water can stop in some buildings, and the internet and mobile network can fail. Lifts can stop between floors. Most outages are fixed within a few hours, but after large damage it can take days. Stay calm, check on your neighbours and follow official information.",
+      "keywords": ["blackout", "power cut", "outage", "electricity", "how long"],
+      "source": {
+        "name": "Senatsverwaltung für Inneres und Sport Berlin – Vorsorge und Verhalten bei Stromausfall",
+        "url": "https://www.berlin.de/katastrophenschutz/notfallvorsorge/stromausfall/artikel.1653256.php"
+      }
+    },
+    {
+      "id": "blackout-keep-warm",
+      "title": "Keeping warm when the heating fails",
+      "text": "Use warm clothes and blankets when the heating stops. Choose one room to stay in and keep its doors closed so the warmth stays inside. Still open a window briefly from time to time, especially if you use candles. Older people, babies and sick people get cold faster, so check on them often.",
+      "keywords": ["cold", "heating", "warm", "freezing", "winter"],
+      "source": {
+        "name": "BBK – Vorsorge und Handeln bei Stromausfall",
+        "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Stromausfall/stromausfall_node.html"
+      }
+    },
+    {
+      "id": "blackout-cooking",
+      "title": "Cooking without electricity",
+      "text": "Use a camping stove or a grill only outdoors, for example on a balcony or in the garden. Never use a grill or camping stove inside the flat or house: there is a risk of suffocation from carbon monoxide. Eat long-life food that can be eaten cold. Keep the fridge and freezer closed as much as possible so they stay cold longer.",
+      "keywords": ["cook", "food", "stove", "grill", "camping stove", "fridge"],
+      "source": {
+        "name": "Senatsverwaltung für Inneres und Sport Berlin – Vorsorge und Verhalten bei Stromausfall",
+        "url": "https://www.berlin.de/katastrophenschutz/notfallvorsorge/stromausfall/artikel.1653256.php"
+      }
+    },
+    {
+      "id": "blackout-phone-charging",
+      "title": "Phones, batteries and charging",
+      "text": "Keep phones and laptops charged and use a power bank if you have one. Save battery: lower the screen brightness, turn on power-saving mode and switch the phone off between checks. If the mobile network is down, phone warnings and warning apps will not reach you either. Ask at the Leuchtturm whether a charging point is available.",
+      "keywords": ["phone", "charge", "charging", "battery", "power bank", "mobile"],
+      "source": {
+        "name": "BBK – Vorsorge und Handeln bei Stromausfall",
+        "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Stromausfall/stromausfall_node.html"
+      }
+    },
+    {
+      "id": "blackout-cash-radio",
+      "title": "Cash and battery radio",
+      "text": "Cash machines and card payment do not work without electricity, so keep some cash at home. A battery radio, crank radio or car radio still works in a power outage. Use it to follow announcements from the authorities. Radio stations keep broadcasting even when the internet and mobile network fail.",
+      "keywords": ["cash", "money", "atm", "card", "radio", "news", "information"],
+      "source": {
+        "name": "BBK – In der Krise informiert sein",
+        "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/In-der-Krise-informiert-sein/in-der-krise-informiert-sein_node.html"
+      }
+    },
+    {
+      "id": "blackout-lift-highrise",
+      "title": "Lifts and high-rise buildings",
+      "text": "Do not use lifts during a power outage or while power is unstable. In high-rise buildings, water pumps can stop, so upper floors may have no tap water. Fill bottles while water is still running. If someone is trapped in a lift or cannot leave an upper floor, tell the staff at the Leuchtturm or call 112 if a phone works.",
+      "keywords": ["lift", "elevator", "stuck", "high-rise", "floor", "stairs"],
+      "source": {
+        "name": "Senatsverwaltung für Inneres und Sport Berlin – Vorsorge und Verhalten bei Stromausfall",
+        "url": "https://www.berlin.de/katastrophenschutz/notfallvorsorge/stromausfall/artikel.1653256.php"
+      }
+    }
+  ]
+}

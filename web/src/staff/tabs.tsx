@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { api } from "../lib/api";
+import { useStaffI18n } from "./i18n";
 import { Panel, SmallButton, URGENCY_COLOR, minutesAgo } from "./panels";
 import type { Announcement, Helper, Need, Overview } from "./types";
 
@@ -8,6 +9,7 @@ import type { Announcement, Helper, Need, Overview } from "./types";
 const LANGS = ["de-LS", "en", "ar", "tr", "uk", "ru", "pl"];
 
 export function AnnounceTab({ pin }: { pin: string }) {
+  const { t, code } = useStaffI18n();
   const [text, setText] = useState("");
   const [langs, setLangs] = useState<string[]>(LANGS);
   const [asNotice, setAsNotice] = useState(true);
@@ -59,14 +61,17 @@ export function AnnounceTab({ pin }: { pin: string }) {
 
   return (
     <div className="grid gap-3 lg:grid-cols-[minmax(0,380px)_1fr]">
-      <Panel title="Neue Durchsage">
+      <Panel title={t("Neue Durchsage")}>
         <div className="space-y-3 p-3">
           <textarea
             className="min-h-[130px] w-full border border-night-rule bg-panel-2 p-2 text-[15px] text-night-ink outline-none focus:border-beacon"
-            placeholder="Deutscher Text, z. B. Warme Mahlzeiten ab 20:00 Uhr im Leuchtturm. Bitte eigenen Becher mitbringen."
+            placeholder={t("Deutscher Text, z. B. Warme Mahlzeiten ab 20:00 Uhr im Leuchtturm. Bitte eigenen Becher mitbringen.")}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
+          <p className="text-xs text-night-muted">
+            {t("Die Durchsage wird auf Deutsch geschrieben und von dort in alle Sprachen übersetzt.")}
+          </p>
           <ul className="flex flex-wrap gap-1.5">
             {LANGS.map((code) => (
               <li key={code}>
@@ -88,14 +93,14 @@ export function AnnounceTab({ pin }: { pin: string }) {
           </ul>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={asNotice} onChange={(e) => setAsNotice(e.target.checked)} />
-            Als Aushang veröffentlichen
+            {t("Als Aushang veröffentlichen")}
           </label>
           <button
             className="w-full bg-beacon py-3 font-extrabold text-ink disabled:opacity-40"
             disabled={!text.trim()}
             onClick={() => void create()}
           >
-            Übersetzen und vertonen
+            {t("Übersetzen und vertonen")}
           </button>
 
           {list.length > 0 ? (
@@ -103,7 +108,7 @@ export function AnnounceTab({ pin }: { pin: string }) {
               {list.slice(0, 5).map((item) => (
                 <li key={item.id}>
                   <button className="truncate text-start text-night-muted" onClick={() => void refresh(item.id)}>
-                    {minutesAgo(item.created_at)} · {item.text_de.slice(0, 48)}
+                    {minutesAgo(item.created_at, t("jetzt"))} · {item.text_de.slice(0, 48)}
                   </button>
                 </li>
               ))}
@@ -113,15 +118,15 @@ export function AnnounceTab({ pin }: { pin: string }) {
       </Panel>
 
       <Panel
-        title={current ? `Durchsage ${current.id} · ${current.status}` : "Sprachfassungen"}
+        title={current ? t("Durchsage {id} · {status}", { id: current.id, status: code(current.status) }) : t("Sprachfassungen")}
         right={
           current ? (
             <>
-              <SmallButton onClick={() => void playAll()}>Alle abspielen</SmallButton>
+              <SmallButton onClick={() => void playAll()}>{t("Alle abspielen")}</SmallButton>
               <SmallButton
                 onClick={() => window.open(`/api/staff/announcements/${current.id}/flyer?pin=${pin}`, "_blank")}
               >
-                Aushang drucken
+                {t("Aushang drucken")}
               </SmallButton>
             </>
           ) : null
@@ -129,15 +134,15 @@ export function AnnounceTab({ pin }: { pin: string }) {
         scroll
       >
         {!current ? (
-          <p className="p-3 text-night-muted">Noch keine Durchsage ausgewählt.</p>
+          <p className="p-3 text-night-muted">{t("Noch keine Durchsage ausgewählt.")}</p>
         ) : (
           <ul className="divide-y divide-night-rule">
             {current.variants.map((variant) => (
               <li key={variant.lang} className="p-3">
                 <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-night-muted">
                   {variant.lang_name}
-                  <span className="tnum">· {variant.status}</span>
-                  {variant.warn ? <span className="text-beacon">· Qualität prüfen</span> : null}
+                  <span className="tnum">· {code(variant.status)}</span>
+                  {variant.warn ? <span className="text-beacon">· {t("Qualität prüfen")}</span> : null}
                   {variant.quality != null ? (
                     <span className="tnum ms-auto">{Math.round(variant.quality * 100)}%</span>
                   ) : null}
@@ -147,7 +152,7 @@ export function AnnounceTab({ pin }: { pin: string }) {
                 </p>
                 {variant.back_translation_de && variant.lang !== "de" ? (
                   <p className="mt-1 text-sm italic text-night-muted">
-                    Rückübersetzung: {variant.back_translation_de}
+                    {t("Rückübersetzung: {text}", { text: variant.back_translation_de })}
                   </p>
                 ) : null}
                 {variant.audio_url ? (
@@ -155,7 +160,7 @@ export function AnnounceTab({ pin }: { pin: string }) {
                     className="mt-2 border border-night-rule px-2 py-1 text-sm font-bold"
                     onClick={() => void new Audio(variant.audio_url!).play()}
                   >
-                    ▶ Abspielen
+                    ▶ {t("Abspielen")}
                   </button>
                 ) : null}
               </li>
@@ -169,6 +174,7 @@ export function AnnounceTab({ pin }: { pin: string }) {
 
 /* -------------------------------------------------------------------- Report */
 export function ReportTab({ pin }: { pin: string }) {
+  const { t } = useStaffI18n();
   const [report, setReport] = useState<{ text: string; source: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -183,19 +189,19 @@ export function ReportTab({ pin }: { pin: string }) {
 
   return (
     <Panel
-      title="Lagemeldung"
+      title={t("Lagemeldung")}
       right={
         report ? (
           <>
-            <SmallButton onClick={() => void navigator.clipboard?.writeText(report.text)}>Kopieren</SmallButton>
-            <SmallButton onClick={() => window.print()}>Drucken</SmallButton>
+            <SmallButton onClick={() => void navigator.clipboard?.writeText(report.text)}>{t("Kopieren")}</SmallButton>
+            <SmallButton onClick={() => window.print()}>{t("Drucken")}</SmallButton>
           </>
         ) : null
       }
     >
       <div className="space-y-3 p-3">
         <button className="bg-beacon px-4 py-3 font-extrabold text-ink" onClick={() => void create()} disabled={busy}>
-          {busy ? "Wird erstellt …" : "Lagemeldung erstellen"}
+          {busy ? t("Wird erstellt …") : t("Lagemeldung erstellen")}
         </button>
         {report ? (
           <>
@@ -203,7 +209,9 @@ export function ReportTab({ pin }: { pin: string }) {
               {report.text}
             </pre>
             <p className="text-xs text-night-muted">
-              Quelle: {report.source === "llm" ? "KI-Formulierung, Zahlen geprüft" : "Vorlage (KI nicht genutzt)"}
+              {report.source === "llm"
+                ? t("Quelle: KI-Formulierung, Zahlen geprüft")
+                : t("Quelle: Vorlage (KI nicht genutzt)")}
             </p>
           </>
         ) : null}
@@ -214,6 +222,7 @@ export function ReportTab({ pin }: { pin: string }) {
 
 /* ---------------------------------------------------------------------- Sync */
 export function SyncTab({ pin }: { pin: string }) {
+  const { t } = useStaffI18n();
   const [report, setReport] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -245,16 +254,16 @@ export function SyncTab({ pin }: { pin: string }) {
 
   return (
     <div className="grid gap-3 lg:grid-cols-2">
-      <Panel title="Export (USB-Stick)">
+      <Panel title={t("Export (USB-Stick)")}>
         <div className="space-y-3 p-3 text-sm text-night-muted">
-          <p>Alle Fälle, Helfer und Aushänge der letzten 72 Stunden, signiert mit dem Bezirksschlüssel.</p>
+          <p>{t("Alle Fälle, Helfer und Aushänge der letzten 72 Stunden, signiert mit dem Bezirksschlüssel.")}</p>
           <button className="bg-beacon px-4 py-3 font-extrabold text-ink" onClick={() => void exportBundle()}>
-            Bundle herunterladen
+            {t("Bundle herunterladen")}
           </button>
         </div>
       </Panel>
 
-      <Panel title="Import von anderem Leuchtturm">
+      <Panel title={t("Import von anderem Leuchtturm")}>
         <div className="space-y-3 p-3 text-sm">
           <input
             type="file"
@@ -269,13 +278,17 @@ export function SyncTab({ pin }: { pin: string }) {
           {imported ? (
             <div className="space-y-2">
               <p className="tnum text-[15px] font-bold text-night-ink">
-                {imported.needs} Fälle · {imported.helpers} Helfer · {imported.notices} Aushänge
-                {" · "}
-                {duplicates.length} Dubletten · {conflicts.length} Konflikte
+                {t("{needs} Fälle · {helpers} Helfer · {notices} Aushänge · {dups} Dubletten · {conflicts} Konflikte", {
+                  needs: imported.needs,
+                  helpers: imported.helpers,
+                  notices: imported.notices,
+                  dups: duplicates.length,
+                  conflicts: conflicts.length,
+                })}
               </p>
               {duplicates.map((d) => (
                 <p key={d.peer_code} className="border-s-4 border-beacon ps-2 text-night-muted">
-                  Dublette: {d.local_code} ↔ {d.peer_code} · {d.summary_de}
+                  {t("Dublette: {local} ↔ {peer} · {summary}", { local: d.local_code, peer: d.peer_code, summary: d.summary_de })}
                 </p>
               ))}
               {conflicts.map((c) => (
@@ -293,12 +306,14 @@ export function SyncTab({ pin }: { pin: string }) {
 
 /* ---------------------------------------------------------------------- Demo */
 export function DemoTab({ pin, onReload }: { pin: string; onReload: () => void }) {
+  const { t } = useStaffI18n();
   const [log, setLog] = useState<string[]>([]);
-  const run = async (label: string, path: string) => {
+  const run = async (key: string, path: string) => {
+    const label = t(key);
     setLog((l) => [`${label} …`, ...l]);
     try {
       await api.post(path, {}, pin);
-      setLog((l) => [`${label}: fertig`, ...l]);
+      setLog((l) => [t("{label}: fertig", { label }), ...l]);
       onReload();
     } catch (err) {
       setLog((l) => [`${label}: ${(err as Error).message}`, ...l]);
@@ -306,19 +321,19 @@ export function DemoTab({ pin, onReload }: { pin: string; onReload: () => void }
   };
 
   return (
-    <Panel title="Demo-Steuerung">
+    <Panel title={t("Demo-Steuerung")}>
       <div className="space-y-3 p-3">
         <p className="text-sm text-night-muted">
-          Alle hier erzeugten Daten sind simuliert und in den Listen als „simuliert“ markiert.
+          {t("Alle hier erzeugten Daten sind simuliert und in den Listen als „simuliert“ markiert.")}
         </p>
         <div className="flex flex-wrap gap-2">
           <SmallButton onClick={() => void run("Zurücksetzen", "/api/demo/reset")}>Reset</SmallButton>
           <SmallButton onClick={() => void run("Seed", "/api/demo/seed")}>Seed</SmallButton>
           <SmallButton tone="beacon" onClick={() => void run("Gerüchtewelle", "/api/demo/inject/rumor_wave?seconds=20")}>
-            Gerüchtewelle
+            {t("Gerüchtewelle")}
           </SmallButton>
-          <SmallButton onClick={() => void run("Akku fällt", "/api/demo/inject/battery_drop")}>Akku 80→40 %</SmallButton>
-          <SmallButton onClick={() => void run("Steglitz-Bundle", "/api/demo/bundle")}>Bundle bauen</SmallButton>
+          <SmallButton onClick={() => void run("Akku fällt", "/api/demo/inject/battery_drop")}>{t("Akku 80→40 %")}</SmallButton>
+          <SmallButton onClick={() => void run("Steglitz-Bundle", "/api/demo/bundle")}>{t("Bundle bauen")}</SmallButton>
         </div>
         <ul className="tnum space-y-1 text-sm text-night-muted">
           {log.slice(0, 8).map((line, index) => <li key={index}>{line}</li>)}
@@ -330,13 +345,14 @@ export function DemoTab({ pin, onReload }: { pin: string; onReload: () => void }
 
 /* -------------------------------------------------------------- Lists (tabs) */
 export function NeedsTab({ needs, onPatch }: { needs: Need[]; onPatch: (id: number, change: Record<string, string>) => void }) {
+  const { t, code } = useStaffI18n();
   return (
-    <Panel title={`Fälle (${needs.length})`} scroll>
+    <Panel title={t("Fälle ({n})", { n: needs.length })} scroll>
       <table className="w-full text-sm">
         <thead className="sticky top-0 bg-panel text-start text-xs uppercase text-night-muted">
           <tr>
             {["Code", "Dringlichkeit", "Kategorie", "Zusammenfassung", "Adresse", "Status", ""].map((h) => (
-              <th key={h} className="px-2 py-2 text-start font-bold">{h}</th>
+              <th key={h} className="px-2 py-2 text-start font-bold">{h ? t(h) : ""}</th>
             ))}
           </tr>
         </thead>
@@ -345,19 +361,19 @@ export function NeedsTab({ needs, onPatch }: { needs: Need[]; onPatch: (id: numb
             <tr key={need.id} className="border-t border-night-rule align-top">
               <td className="tnum px-2 py-2 font-bold">{need.public_code}</td>
               <td className="px-2 py-2 font-bold" style={{ color: URGENCY_COLOR[need.urgency] }}>
-                {need.urgency}
+                {code(need.urgency)}
               </td>
-              <td className="px-2 py-2 text-night-muted">{need.category}</td>
+              <td className="px-2 py-2 text-night-muted">{code(need.category)}</td>
               <td className="px-2 py-2 text-night-ink">{need.summary_de}</td>
               <td className="px-2 py-2 text-night-muted">{[need.address, need.floor].filter(Boolean).join(", ")}</td>
-              <td className="px-2 py-2 text-night-muted">{need.status}</td>
+              <td className="px-2 py-2 text-night-muted">{code(need.status)}</td>
               <td className="px-2 py-2">
                 <select
                   className="border border-night-rule bg-panel-2 p-1"
                   value={need.urgency}
                   onChange={(e) => onPatch(need.id, { urgency: e.target.value })}
                 >
-                  {["critical", "high", "normal", "low"].map((u) => <option key={u} value={u}>{u}</option>)}
+                  {["critical", "high", "normal", "low"].map((u) => <option key={u} value={u}>{code(u)}</option>)}
                 </select>
               </td>
             </tr>
@@ -369,13 +385,14 @@ export function NeedsTab({ needs, onPatch }: { needs: Need[]; onPatch: (id: numb
 }
 
 export function HelpersTab({ helpers }: { helpers: Helper[] }) {
+  const { t, code } = useStaffI18n();
   return (
-    <Panel title={`Helfer (${helpers.length})`} scroll>
+    <Panel title={t("Helfer ({n})", { n: helpers.length })} scroll>
       <table className="w-full text-sm">
         <thead className="sticky top-0 bg-panel text-xs uppercase text-night-muted">
           <tr>
             {["Code", "Name", "Fähigkeiten", "Sprachen", "Auto", "Status", "Knoten"].map((h) => (
-              <th key={h} className="px-2 py-2 text-start font-bold">{h}</th>
+              <th key={h} className="px-2 py-2 text-start font-bold">{t(h)}</th>
             ))}
           </tr>
         </thead>
@@ -384,10 +401,10 @@ export function HelpersTab({ helpers }: { helpers: Helper[] }) {
             <tr key={helper.id} className="border-t border-night-rule">
               <td className="tnum px-2 py-2 font-bold">{helper.public_code}</td>
               <td className="px-2 py-2 text-night-ink">{helper.name}</td>
-              <td className="px-2 py-2 text-night-muted">{helper.skills.join(", ")}</td>
+              <td className="px-2 py-2 text-night-muted">{helper.skills.map(code).join(", ")}</td>
               <td className="px-2 py-2 text-night-muted">{helper.languages.join(", ")}</td>
-              <td className="px-2 py-2">{helper.has_car ? "ja" : "–"}</td>
-              <td className="px-2 py-2 text-night-muted">{helper.status}</td>
+              <td className="px-2 py-2">{helper.has_car ? t("ja") : "–"}</td>
+              <td className="px-2 py-2 text-night-muted">{code(helper.status)}</td>
               <td className="px-2 py-2 text-night-muted">{helper.origin_node}</td>
             </tr>
           ))}
@@ -398,8 +415,9 @@ export function HelpersTab({ helpers }: { helpers: Helper[] }) {
 }
 
 export function QuestionsTab({ overview }: { overview: Overview }) {
+  const { t, code } = useStaffI18n();
   return (
-    <Panel title={`Fragen-Radar · ${overview.radar.total_questions} in 60 min`} scroll>
+    <Panel title={t("Fragen-Radar · {n} in 60 min", { n: overview.radar.total_questions })} scroll>
       <div className="grid gap-3 p-3 lg:grid-cols-2">
         <ul className="space-y-2">
           {overview.radar.clusters.map((cluster) => (
@@ -407,12 +425,12 @@ export function QuestionsTab({ overview }: { overview: Overview }) {
               <p className="flex items-center gap-2 text-sm">
                 <span className="tnum font-extrabold text-night-ink">{cluster.count_60m}</span>
                 <span className="text-night-ink">{cluster.label_de}</span>
-                {cluster.trending ? <span className="ms-auto text-xs font-bold text-beacon">im Anstieg</span> : null}
+                {cluster.trending ? <span className="ms-auto text-xs font-bold text-beacon">{t("im Anstieg")}</span> : null}
               </p>
               <p className="text-xs text-night-muted">
-                {cluster.topic}
-                {cluster.is_claim ? " · Behauptung" : ""}
-                {cluster.verdict ? ` · ${cluster.verdict}` : ""}
+                {code(cluster.topic)}
+                {cluster.is_claim ? ` · ${t("Behauptung")}` : ""}
+                {cluster.verdict ? ` · ${code(cluster.verdict)}` : ""}
               </p>
             </li>
           ))}
@@ -420,7 +438,7 @@ export function QuestionsTab({ overview }: { overview: Overview }) {
         <div className="space-y-2">
           {overview.radar.rumors.map((rumor) => (
             <p key={rumor.id} className="border-s-4 border-alarm ps-2 text-sm text-night-ink">
-              {rumor.claim_de} · {rumor.status}
+              {rumor.claim_de} · {code(rumor.status)}
             </p>
           ))}
         </div>

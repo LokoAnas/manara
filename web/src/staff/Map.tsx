@@ -1,3 +1,4 @@
+import { useStaffI18n } from "./i18n";
 import type { Helper, Need, Overview, Task } from "./types";
 
 const URGENCY: Record<string, string> = {
@@ -23,8 +24,9 @@ export function MapPanel({
   helpers: Helper[];
   tasks: Task[];
 }) {
+  const { t } = useStaffI18n();
   const box = map.bbox;
-  if (!box) return <p className="p-4 text-night-muted">Keine Straßendaten geladen.</p>;
+  if (!box) return <p className="p-4 text-night-muted">{t("Keine Straßendaten geladen.")}</p>;
 
   const W = 560;
   const H = 420;
@@ -45,7 +47,7 @@ export function MapPanel({
     .filter(Boolean) as { id: number; x1: number; y1: number; x2: number; y2: number }[];
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Lagekarte">
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={t("Lagekarte")}>
       <rect width={W} height={H} fill="var(--color-panel)" />
       {[0.25, 0.5, 0.75].map((f) => (
         <g key={f} stroke="var(--color-night-rule)" strokeWidth="1">

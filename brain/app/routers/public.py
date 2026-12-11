@@ -44,6 +44,15 @@ async def notices(lang: str = "de") -> dict:
     return {"notices": announce.list_notices(lang)}
 
 
+@router.get("/incidents")
+async def incidents() -> dict:
+    """Simulated demo incidents. Every item carries the SIMULATED label."""
+    from ..kb import incidents as incidents_mod
+
+    items = [incidents_mod.public(i) for i in incidents_mod.load_incidents()]
+    return {"label": incidents_mod.SIMULATED_LABEL, "is_simulated": True, "incidents": items}
+
+
 @router.get("/streets")
 async def streets() -> dict:
     """Contract addition: street autocomplete for the guided need form."""

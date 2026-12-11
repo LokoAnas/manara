@@ -82,21 +82,95 @@ def _pick(table: dict[str, str], lang: str) -> str:
 # --------------------------------------------------------------------------- #
 # prompt handlers
 # --------------------------------------------------------------------------- #
+_SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
+
+
+def _first_sentences(text: str, n: int) -> str:
+    return " ".join(_SENTENCE_RE.split(text.strip())[:n])
+
+
+def _best(sources: list[dict], kind: str) -> dict | None:
+    hits = [s for s in sources if s.get("type") == kind]
+    return max(hits, key=lambda s: s.get("score", 0.0)) if hits else None
+
+
+# Hash embeddings are lexical, so weak overlaps ("help", "need") are common.
+# The mock only answers from guidance above this score; the live model judges
+# relevance itself.
+MOCK_MIN_GUIDE_SCORE = 0.25
+# Guidance strong enough to add to a canned notice answer.
+STRONG_GUIDE_SCORE = 0.5
+
+
+def _incident_line(incident: dict) -> str:
+    x = incident.get("extra") or {}
+    status = x.get("status", "")
+    status_note = "" if status == "active" else f" (status: {status.replace('_', ' ')})"
+    return f"{x.get('title', '')}{status_note}. {_first_sentences(x.get('description', ''), 2)}"
+
+
+def _strong(incident: dict | None, guide: dict | None) -> bool:
+    """The incident leads only when the question is clearly about it."""
+    if not incident:
+        return False
+    if not guide:
+        return True
+    return incident["score"] > guide["score"] + 0.05
+
+
+def _ask_from_retrieval(v: dict) -> dict | None:
+    """Answer from what retrieval found, keeping guidance and simulated
+    incidents visibly apart. The mock cannot translate: the answer is in the
+    language of the source text."""
+    sources = v.get("sources") or []
+    label = v.get("simulated_label", "SIMULATED – NOT A REAL INCIDENT")
+    incident = _best(sources, "incident")
+    guide = _best(sources, "kb")
+    if guide and guide["score"] < MOCK_MIN_GUIDE_SCORE:
+        guide = None
+    if _strong(incident, guide):
+        category = (incident.get("extra") or {}).get("category")
+        return {
+            "answer": f"{label}: {_incident_line(incident)}",
+            "used_sources": [incident["id"]],
+            "confidence": 0.75,
+            "suggest_action": "report_need" if category == "assistance" else "none",
+        }
+    if guide:
+        answer = _first_sentences(guide["text"], 4)
+        used = [guide["id"]]
+        action = "none"
+        if incident:  # a related local warning, clearly separated from the guidance
+            answer += f"\n\nRelated local warning – {label}: {_incident_line(incident)}"
+            used.append(incident["id"])
+            if (incident.get("extra") or {}).get("category") == "assistance":
+                action = "report_need"
+        return {"answer": answer, "used_sources": used, "confidence": 0.8, "suggest_action": action}
+    return None
+
+
 def _ask_answer(v: dict) -> dict:
     lang = v.get("lang", "de")
     question = v.get("question", "")
     available = v.get("available_source_ids") or []
     topic = _topic_of(question)
-    if topic:
+    # the scripted demo story (PLAN §2) keeps its canned answers, unless a
+    # simulated incident matches the question better
+    sources = v.get("sources") or []
+    guide = _best(sources, "kb")
+    if topic and not _strong(_best(sources, "incident"), guide):
         source_id = TOPIC_SOURCES[topic]
         table = {"water": WATER, "generators": GENERATORS, "leuchtturm": LEUCHTTURM}[topic]
         if source_id in available or not available:
-            return {
-                "answer": _pick(table, lang),
-                "used_sources": [source_id] if not available else [source_id],
-                "confidence": 0.86,
-                "suggest_action": "none",
-            }
+            answer, used = _pick(table, lang), [source_id]
+            # English questions also get strongly matching English guidance
+            if lang == "en" and guide and guide["score"] >= STRONG_GUIDE_SCORE:
+                answer += " " + _first_sentences(guide["text"], 2)
+                used.append(guide["id"])
+            return {"answer": answer, "used_sources": used, "confidence": 0.86, "suggest_action": "none"}
+    retrieved = _ask_from_retrieval(v)
+    if retrieved:
+        return retrieved
     # anything the (mock) sources do not cover -> the honest no-info path
     return {"answer": "", "used_sources": [], "confidence": 0.0, "suggest_action": "ask_staff"}
 

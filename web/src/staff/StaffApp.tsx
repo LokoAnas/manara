@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { api } from "../lib/api";
 import { connectStaff, type LfEvent } from "../lib/ws";
+import { StaffI18nContext, makeStaffI18n, saveStaffLang, savedStaffLang, useStaffI18n, type StaffLang } from "./i18n";
 import { Login } from "./Login";
 import { MapPanel } from "./Map";
-import { NeedRow, Panel, PowerWidget, ProposalRow, RadarPanel, RumorCard, SmallButton } from "./panels";
+import { LangToggle, NeedRow, Panel, PowerWidget, ProposalRow, RadarPanel, RumorCard, SmallButton } from "./panels";
 import { AnnounceTab, DemoTab, HelpersTab, NeedsTab, QuestionsTab, ReportTab, SyncTab } from "./tabs";
 import type { Overview } from "./types";
 
@@ -14,6 +15,28 @@ type Tab = (typeof TABS)[number];
 type Toast = { id: number; text: string; tone: "alarm" | "beacon" | "go" };
 
 export default function StaffApp() {
+  const [lang, setLangState] = useState<StaffLang>(savedStaffLang);
+  const i18n = useMemo(
+    () =>
+      makeStaffI18n(lang, (next) => {
+        saveStaffLang(next);
+        setLangState(next);
+      }),
+    [lang],
+  );
+  return (
+    <StaffI18nContext.Provider value={i18n}>
+      <StaffShell />
+    </StaffI18nContext.Provider>
+  );
+}
+
+function StaffShell() {
+  const { t, code, lang } = useStaffI18n();
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
   const [pin, setPin] = useState<string | null>(sessionStorage.getItem("lf.pin"));
   const [tab, setTab] = useState<Tab>("Übersicht");
   const [data, setData] = useState<Overview | null>(null);
@@ -21,17 +44,17 @@ export default function StaffApp() {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastId = useRef(0);
 
-  // The control room is German and always left-to-right, even when the last
-  // citizen on this machine picked Arabic.
+  // The control room is German or English and always left-to-right, even when
+  // the last citizen on this machine picked Arabic.
   useEffect(() => {
     const previous = { dir: document.documentElement.dir, lang: document.documentElement.lang };
     document.documentElement.dir = "ltr";
-    document.documentElement.lang = "de";
+    document.documentElement.lang = lang;
     return () => {
       document.documentElement.dir = previous.dir;
       document.documentElement.lang = previous.lang;
     };
-  }, []);
+  }, [lang]);
 
   const load = useCallback(async () => {
     if (!pin) return;
@@ -55,14 +78,15 @@ export default function StaffApp() {
     const onEvent = (event: LfEvent) => {
       void load();
       const payload = event.data as Record<string, string>;
+      const tr = tRef.current; // latest language without reconnecting the socket
       if (event.type === "need.created") {
         const urgent = payload.urgency === "critical";
-        toast(`Neuer Fall ${payload.public_code}: ${payload.summary_de}`, urgent ? "alarm" : "beacon");
+        toast(tr("Neuer Fall {code}: {summary}", { code: payload.public_code, summary: payload.summary_de }), urgent ? "alarm" : "beacon");
         if (urgent) beep();
       }
-      if (event.type === "rumor.detected") toast(`Gerücht erkannt: ${payload.claim_de}`, "alarm");
-      if (event.type === "notice.published") toast(`Aushang Nr. ${payload.number} veröffentlicht`, "go");
-      if (event.type === "sync.imported") toast("Bundle importiert", "go");
+      if (event.type === "rumor.detected") toast(tr("Gerücht erkannt: {claim}", { claim: payload.claim_de }), "alarm");
+      if (event.type === "notice.published") toast(tr("Aushang Nr. {n} veröffentlicht", { n: payload.number }), "go");
+      if (event.type === "sync.imported") toast(tr("Bundle importiert"), "go");
     };
     const close = connectStaff(pin, onEvent, setLive);
     return () => {
@@ -72,7 +96,7 @@ export default function StaffApp() {
   }, [pin, load, toast]);
 
   if (!pin) return <Login onPin={setPin} />;
-  if (!data) return <p className="on-night min-h-screen bg-night p-6 text-night-ink">Lade Lagebild …</p>;
+  if (!data) return <p className="on-night min-h-screen bg-night p-6 text-night-ink">{t("Lade Lagebild …")}</p>;
 
   const patchNeed = async (id: number, change: Record<string, string>) => {
     await api.patch(`/api/staff/needs/${id}`, change, pin);
@@ -80,7 +104,7 @@ export default function StaffApp() {
   };
   const runMatcher = async () => {
     const res = await api.post<{ proposals: unknown[] }>("/api/staff/match/run", {}, pin);
-    toast(`${res.proposals.length} Vorschläge erstellt`, "go");
+    toast(t("{n} Vorschläge erstellt", { n: res.proposals.length }), "go");
     void load();
   };
   const confirmTask = async (id: number) => {
@@ -98,14 +122,14 @@ export default function StaffApp() {
         <span className="text-lg font-extrabold">{node.name}</span>
         <span className="tnum text-night-muted">{node.clock.slice(11, 16)}</span>
         <span className="tnum">
-          {power.percent}% {power.plugged ? "Netz" : "Akku"} ·{" "}
+          {power.percent}% {power.plugged ? t("Netz") : t("Akku")} ·{" "}
           <span style={{ color: power.mode === "saver" ? "var(--color-beacon)" : "var(--color-go)" }}>
-            {power.mode === "saver" ? "Sparmodus" : "Leistung"}
+            {power.mode === "saver" ? t("Sparmodus") : t("Leistung")}
           </span>
         </span>
         <span className="tnum text-night-muted">
-          KI: {ai.mode} · {ai.model} · {ai.avg_ms} ms
-          {ai.fallbacks > 0 ? ` · ${ai.fallbacks} Rückfall` : ""}
+          {t("KI")}: {ai.mode} · {ai.model} · {ai.avg_ms} ms
+          {ai.fallbacks > 0 ? ` · ${t("{n} Rückfall", { n: ai.fallbacks })}` : ""}
         </span>
         <span className="ms-auto flex items-center gap-2">
           <span
@@ -113,9 +137,10 @@ export default function StaffApp() {
             style={{ background: live ? "var(--color-go)" : "var(--color-alarm)" }}
             aria-hidden
           />
-          {live ? "Live" : "Verbindung getrennt"}
+          {live ? t("Live") : t("Verbindung getrennt")}
         </span>
-        <span className="text-night-muted">Offline-fähig · 0 Byte in die Cloud</span>
+        <span className="text-night-muted">{t("Offline-fähig · 0 Byte in die Cloud")}</span>
+        <LangToggle />
       </header>
 
       <nav className="flex flex-wrap gap-px border-b border-night-rule bg-night-rule">
@@ -129,7 +154,7 @@ export default function StaffApp() {
               color: tab === name ? "var(--color-ink)" : "var(--color-night-ink)",
             }}
           >
-            {name}
+            {t(name)}
           </button>
         ))}
       </nav>
@@ -139,8 +164,8 @@ export default function StaffApp() {
           <div className="grid h-full min-h-0 gap-3 xl:grid-cols-[minmax(0,35fr)_minmax(0,35fr)_minmax(0,30fr)]">
             <div className="flex min-h-0 flex-col gap-3">
               <Panel
-                title={`Offene Fälle · ${counts.needs_open} (${counts.needs_critical} kritisch)`}
-                right={<SmallButton tone="beacon" onClick={() => void runMatcher()}>Zuteilung rechnen</SmallButton>}
+                title={t("Offene Fälle · {open} ({critical} kritisch)", { open: counts.needs_open, critical: counts.needs_critical })}
+                right={<SmallButton tone="beacon" onClick={() => void runMatcher()}>{t("Zuteilung rechnen")}</SmallButton>}
                 scroll
               >
                 {data.needs.map((need) => (
@@ -152,9 +177,9 @@ export default function StaffApp() {
                     onEscalate={() => void patchNeed(need.id, { urgency: "critical" })}
                   />
                 ))}
-                {data.needs.length === 0 ? <p className="p-3 text-night-muted">Keine offenen Fälle.</p> : null}
+                {data.needs.length === 0 ? <p className="p-3 text-night-muted">{t("Keine offenen Fälle.")}</p> : null}
               </Panel>
-              <Panel title={`Helfer · ${counts.helpers_free} frei, ${counts.helpers_busy} im Einsatz`}>
+              <Panel title={t("Helfer · {free} frei, {busy} im Einsatz", { free: counts.helpers_free, busy: counts.helpers_busy })}>
                 <ul className="flex flex-wrap gap-1.5 p-3 text-sm">
                   {data.helpers.slice(0, 14).map((helper) => (
                     <li
@@ -164,8 +189,8 @@ export default function StaffApp() {
                         borderColor: helper.status === "busy" ? "var(--color-beacon)" : "var(--color-night-rule)",
                       }}
                     >
-                      {helper.name} · {helper.skills[0]}
-                      {helper.has_car ? " · Auto" : ""}
+                      {helper.name} · {code(helper.skills[0])}
+                      {helper.has_car ? ` · ${t("Auto")}` : ""}
                     </li>
                   ))}
                 </ul>
@@ -173,24 +198,24 @@ export default function StaffApp() {
             </div>
 
             <div className="flex min-h-0 flex-col gap-3">
-              <Panel title="Lagekarte">
+              <Panel title={t("Lagekarte")}>
                 <MapPanel map={data.map} needs={data.needs} helpers={data.helpers} tasks={data.tasks} />
               </Panel>
-              <Panel title={`Zuteilungs-Vorschläge · ${data.proposals.length}`} scroll>
+              <Panel title={t("Zuteilungs-Vorschläge · {n}", { n: data.proposals.length })} scroll>
                 {data.proposals.map((task) => (
                   <ProposalRow key={task.id} task={task} onConfirm={() => void confirmTask(task.id)} />
                 ))}
                 {data.proposals.length === 0 ? (
-                  <p className="p-3 text-night-muted">Keine offenen Vorschläge.</p>
+                  <p className="p-3 text-night-muted">{t("Keine offenen Vorschläge.")}</p>
                 ) : null}
               </Panel>
             </div>
 
             <div className="flex min-h-0 flex-col gap-3">
-              <Panel title={`Fragen-Radar · ${data.radar.total_questions}/60 min`}>
+              <Panel title={t("Fragen-Radar · {n}/60 min", { n: data.radar.total_questions })}>
                 <RadarPanel radar={data.radar} />
               </Panel>
-              <Panel title="Gerüchte" scroll>
+              <Panel title={t("Gerüchte")} scroll>
                 <div className="space-y-2 p-3">
                   {data.radar.rumors
                     .filter((r) => r.status !== "dismissed")
@@ -200,7 +225,7 @@ export default function StaffApp() {
                         rumor={rumor}
                         onPublish={async () => {
                           await api.post(`/api/staff/rumors/${rumor.id}/publish`, {}, pin);
-                          toast("Richtigstellung wird übersetzt und ausgehängt", "go");
+                          toast(t("Richtigstellung wird übersetzt und ausgehängt"), "go");
                           void load();
                         }}
                         onDismiss={async () => {
@@ -210,11 +235,11 @@ export default function StaffApp() {
                       />
                     ))}
                   {data.radar.rumors.length === 0 ? (
-                    <p className="text-night-muted">Keine Gerüchte erkannt.</p>
+                    <p className="text-night-muted">{t("Keine Gerüchte erkannt.")}</p>
                   ) : null}
                 </div>
               </Panel>
-              <Panel title="Stromversorgung">
+              <Panel title={t("Stromversorgung")}>
                 <PowerWidget
                   power={power}
                   onSimulate={async (percent, plugged) => {
