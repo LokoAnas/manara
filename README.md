@@ -1,0 +1,153 @@
+# Leuchtfeuer
+
+Offline AI hub for a Berlin *Katastrophenschutz-Leuchtturm*. During a blackout
+the mobile network dies within about 30 minutes. People walk to the Leuchtturm,
+join an open Wi-Fi from a Raspberry Pi, and get a website that answers questions
+in 8 languages, takes help requests, and signs up volunteers. A laptop next to
+it runs the AI. No internet, no cloud, no app to install.
+
+Full specification: [`LEUCHTFEUER_PLAN.md`](LEUCHTFEUER_PLAN.md) (WP0–WP13).
+
+## State of the build
+
+Everything that does not need a downloaded model is implemented and running in
+**mock mode** (`AI_MODE=mock`): the whole demo script of PLAN §2 plays end to
+end with fake-but-correctly-shaped AI answers.
+
+| Works today (no models) | Needs models later |
+|---|---|
+| server, database, live updates, config | answer wording (WP2) |
+| knowledge base + retrieval | need extraction from free text (WP3) |
+| triage, dedupe, address lookup | translation + real speech (WP5) |
+| helper matching, scores, routes | rumour claim check + correction wording (WP6) |
+| announcement pipeline, number guard, flyer + QR | situation report wording (WP7) |
+| question clustering, trending, spike alert | |
+| battery mode, export/import with signatures | |
+| citizen web app (8 languages, RTL, offline) | |
+| staff dashboard, situation report, map | |
+
+The five remaining items are thin adapters behind
+`llm.run_prompt(...)` / `embed(...)` / `speak(...)` / `transcribe(...)`.
+Going live is a config switch plus a re-ingest, not a rewrite.
+
+## Quick start (mock mode, nothing to download but the base libraries)
+
+```bash
+cd brain && uv venv --python 3.12 && uv pip install -r requirements.txt && cd ..
+cp .env.example .env            # AI_MODE=mock is the default here
+brain/.venv/bin/python -m app.kb.ingest data/kb   # run from the brain/ directory
+scripts/run_brain.sh
+```
+
+```bash
+cd web && npm install && npm run dev
+```
+
+- Citizen app: <http://localhost:5173/>
+- Staff dashboard: <http://localhost:5173/#/staff> — PIN `4711`
+- Captive-portal landing: <http://localhost:5173/#/welcome>
+
+Seed the demo world:
+
+```bash
+curl -X POST localhost:8081/api/demo/reset -H 'X-Staff-Pin: 4711'
+curl -X POST localhost:8081/api/demo/seed  -H 'X-Staff-Pin: 4711'
+```
+
+> **Port note:** `.env.example` uses the contract port **8080**. The local
+> `.env` uses **8081** because another service already listens on 8080 on this
+> machine. The Pi's nginx proxies to 8080 — set it back before the demo.
+
+## Checks
+
+```bash
+brain/.venv/bin/python scripts/check_env.py        # ffmpeg, Lemonade, voices, DB
+cd brain && .venv/bin/python -m pytest tests -q    # 58 unit tests
+brain/.venv/bin/python scripts/smoke_test.py       # the whole PLAN §2 demo
+brain/.venv/bin/python scripts/eval_retrieval.py   # 25-question retrieval eval
+```
+
+`smoke_test.py` walks the demo story: ask in German and Arabic, the no-info
+fallback, the emergency card, Mrs. Weber's case, duplicate detection, helper
+sign-up, matching, confirmation, the 8-language announcement with the number
+guard, the flyer, the rumour wave, the situation report, battery saver mode,
+and the USB bundle import including duplicates and the Tom conflict.
+
+## Going live (once the models are on disk)
+
+```bash
+scripts/download_models.sh      # Lemonade models, Piper voices, e5 embeddings
+brew install ffmpeg             # needed for speech-to-text
+# .env: AI_MODE=live
+cd brain && .venv/bin/python -m app.kb.ingest ../data/kb    # re-embed with e5
+scripts/run_brain.sh
+```
+
+The knowledge base **must** be re-ingested: embeddings written by the hash
+backend are not comparable with e5 vectors.
+
+## Repository map
+
+```
+brain/app/      FastAPI service
+  ai/           llm, mock, stt, tts, embed, prompts/, keywords.json
+  kb/           ingest + retrieval
+  modules/      ask, needs, helpers, matching, announce, radar, report,
+                power, sync, demo
+  routers/      public, staff, sync, demo, ws
+web/src/        Vite + React + TS + Tailwind (one build, two apps)
+  citizen/      resident screens      staff/   control room
+  lib/          api, i18n, ws, recorder, offline queue
+pi/             access point, DNS catch-all, nginx, deploy script
+data/kb/        knowledge base (German, written from public guidance)
+data/scenario/  streets, notices, needs, helpers, question wave, .lfb bundle
+scripts/        run, check, download models, smoke test, eval, power measurement
+```
+
+## Design
+
+The interface uses the vernacular of German civil-protection signage rather
+than a dashboard template: flat signal colours that carry meaning (Leitstelle
+blue = help others, beacon amber = ask and service, alarm red = critical),
+hard 3px rules instead of shadows, full-bleed bands with a function-coloured
+stripe, and notices drawn as the paper *Aushang* they replace. One piece of
+motion exists: the beam across the top edge, which means the network is alive
+and stops when the Brain is unreachable. No webfonts — the box has no
+internet, so the system stack *is* the typeface, with tabular numerals for
+every figure on the dashboard.
+
+## Honest limits
+
+- **The hash embedder is not cross-lingual.** In mock mode an Arabic question
+  will not retrieve a German knowledge-base chunk; active notices are always
+  included as sources, so the demo still answers correctly. Real cross-lingual
+  retrieval arrives with `intfloat/multilingual-e5-small`.
+- **Mock audio is a chime, not speech.** It exists so the play buttons, the
+  audio polling and "play all" are demoable. Piper replaces it unchanged.
+- **Translations in `web/src/i18n/`** for ar, tr, uk, ru, pl are drafts
+  (`"_checked": false` in each file). Have a speaker read at least the home,
+  ask and need screens before the demo.
+- **`data/scenario/streets.csv`** has real Zehlendorf street names but
+  approximate coordinates and invented house numbers.
+- **All scenario content is fictional** — notices, cases, helpers, the Steglitz
+  bundle. Seeded rows are marked `simuliert` in the dashboard.
+- **`pi/` is untested** — written from the plan, no Raspberry Pi here.
+- **Battery runtimes are estimates** until `scripts/measure_power.md` is run;
+  the UI labels them *Schätzung* until `RUNTIME_MEASURED_ON` is set.
+
+## Contract changes
+
+Additions to PLAN §4. Nothing was removed or renamed.
+
+| Addition | Why |
+|---|---|
+| `.env`: `EMBED_BACKEND`, `KB_MIN_SCORE_HASH/LIVE`, `CLUSTER_JOIN_HASH/LIVE` | the hash backend has a different similarity distribution than e5, so the thresholds must be per-backend |
+| `.env`: `LEUCHTTURM_LAT/LON`, `RUNTIME_MEASURED_ON` | route origin and map anchor; honest labelling of runtime figures |
+| `questions.audio_path` column | cache the answer's TTS url (§4.4 polls `/api/ask/{id}/audio`) |
+| `GET /api/streets` | street autocomplete in the need form |
+| `GET /api/staff/tasks`, `POST /api/staff/tasks/{id}/status` | dashboard needs to list and correct tasks |
+| `POST /api/staff/rumors/{id}/status` | acknowledge or dismiss a rumour without publishing |
+| `POST /api/staff/power/override` | staff force a power mode (WP8 asks for it, §4.4 had no route) |
+| `GET /api/staff/announcements`, `GET /api/staff/sync/history` | lists for the dashboard |
+| `POST /api/demo/bundle` | regenerate the Steglitz `.lfb` from the dashboard |
+| flyer takes `?pin=` | it opens in a new browser tab, which cannot send a header |

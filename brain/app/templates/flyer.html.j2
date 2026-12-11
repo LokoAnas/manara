@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aushang – {{ node_name }}</title>
+<style>
+  :root { --ink:#111; --muted:#555; --line:#bbb; --accent:#b30000; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+         margin: 0; padding: 14mm 12mm; background:#fff; }
+  header { border-bottom: 3px solid var(--ink); padding-bottom: 6mm; margin-bottom: 6mm; }
+  .brand { font-size: 13pt; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  h1 { font-size: 20pt; margin: 2mm 0 0; }
+  .meta { color: var(--muted); font-size: 11pt; margin-top: 1mm; }
+  .main { font-size: 23pt; line-height: 1.25; font-weight: 600; margin: 0 0 8mm; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 8mm; }
+  .block { border-top: 1px solid var(--line); padding-top: 3mm; break-inside: avoid; }
+  .block h2 { font-size: 11pt; margin: 0 0 1.5mm; color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+  .block p { font-size: 13pt; line-height: 1.35; margin: 0; white-space: pre-line; }
+  .block[dir="rtl"] p, .block[dir="rtl"] h2 { text-align: right; }
+  footer { margin-top: 8mm; border-top: 3px solid var(--ink); padding-top: 5mm;
+           display: flex; gap: 10mm; align-items: center; }
+  .qr { text-align: center; font-size: 10pt; color: var(--muted); }
+  .qr img { width: 30mm; height: 30mm; display: block; }
+  .qr strong { display:block; color: var(--ink); font-size: 11pt; margin-bottom: 1mm; }
+  .hint { font-size: 11pt; line-height: 1.4; }
+  .print-btn { position: fixed; top: 8px; right: 8px; padding: 10px 16px; font-size: 14px;
+               border: 2px solid var(--ink); background: #fff; border-radius: 6px; cursor: pointer; }
+  @media print { .print-btn { display: none; } body { padding: 10mm; } }
+  @page { size: A4; margin: 10mm; }
+</style>
+</head>
+<body>
+<button class="print-btn" onclick="window.print()">Drucken</button>
+<header>
+  <div class="brand">Leuchtfeuer · Katastrophenschutz-Leuchtturm</div>
+  <h1>{{ node_name }}</h1>
+  <div class="meta">Aushang vom {{ date }} – {{ created_at }} Uhr</div>
+</header>
+
+<p class="main">{{ text_de }}</p>
+
+<div class="grid">
+  {% for v in variants %}
+  <div class="block" dir="{{ v.dir }}" lang="{{ v.lang }}">
+    <h2>{{ v.lang_name }}</h2>
+    <p>{{ v.text }}</p>
+  </div>
+  {% endfor %}
+</div>
+
+<footer>
+  <div class="qr">
+    <strong>1. WLAN verbinden</strong>
+    <img src="{{ qr_wifi }}" alt="QR: WLAN LEUCHTFEUER-HILFE">
+    LEUCHTFEUER-HILFE
+  </div>
+  <div class="qr">
+    <strong>2. Seite öffnen</strong>
+    <img src="{{ qr_site }}" alt="QR: {{ site_url }}">
+    {{ site_url }}
+  </div>
+  <div class="hint">
+    <strong>Ohne Internet nutzbar.</strong><br>
+    Verbinden Sie sich mit dem offenen WLAN <strong>LEUCHTFEUER-HILFE</strong> und öffnen Sie
+    <strong>{{ site_url }}</strong> im Browser. Dort können Sie Fragen stellen, Hilfe melden
+    und sich als Helferin oder Helfer eintragen – in 8 Sprachen.<br>
+    <strong>Notfall? Sofort am Tresen melden. Notruf 112.</strong>
+  </div>
+</footer>
+</body>
+</html>

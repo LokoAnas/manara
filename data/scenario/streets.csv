@@ -1,0 +1,47 @@
+# Leuchtfeuer demo street table (Berlin Steglitz-Zehlendorf / Lichterfelde).
+# Street names are real; COORDINATES ARE APPROXIMATE and house-number ranges are
+# fictional. Good enough for the SVG situation map and for fuzzy address lookup.
+# Verify against a map before a real deployment.
+street,house_from,house_to,lat,lon
+Kirchstraße,1,40,52.4336,13.2590
+Teltower Damm,1,60,52.4330,13.2585
+Teltower Damm,61,140,52.4262,13.2580
+Clayallee,200,280,52.4390,13.2650
+Clayallee,281,360,52.4455,13.2680
+Potsdamer Chaussee,1,80,52.4280,13.2300
+Potsdamer Chaussee,81,160,52.4210,13.2180
+Berliner Straße,1,60,52.4345,13.2640
+Berliner Straße,61,130,52.4360,13.2700
+Goethestraße,1,40,52.4310,13.2560
+Lindenstraße,1,50,52.4300,13.2620
+Argentinische Allee,1,60,52.4440,13.2520
+Onkel-Tom-Straße,1,60,52.4430,13.2490
+Riemeisterstraße,1,80,52.4400,13.2440
+Fischerhüttenstraße,1,120,52.4370,13.2380
+Dahlemer Weg,1,90,52.4350,13.2820
+Machnower Straße,1,60,52.4250,13.2540
+Sven-Hedin-Straße,1,50,52.4395,13.2560
+Wilskistraße,1,60,52.4420,13.2400
+Ludwigsfelder Straße,1,60,52.4190,13.2360
+Hohenzollernstraße,1,40,52.4320,13.2660
+Martin-Buber-Straße,1,50,52.4345,13.2520
+Johannesstraße,1,40,52.4365,13.2535
+Sophie-Charlotten-Straße,1,30,52.4290,13.2500
+Winfriedstraße,1,40,52.4380,13.2600
+Beerenstraße,1,60,52.4410,13.2700
+Schützallee,1,80,52.4425,13.2600
+Königstraße,1,70,52.4250,13.2420
+Spanische Allee,1,80,52.4300,13.2080
+Lissabonallee,1,40,52.4270,13.2050
+Lindenthaler Allee,1,50,52.4400,13.2740
+Im Kinderheim,1,20,52.4340,13.2480
+Hindenburgdamm,1,100,52.4330,13.3080
+Drakestraße,1,80,52.4305,13.3050
+Curtiusstraße,1,60,52.4290,13.3120
+Ringstraße,1,70,52.4345,13.3160
+Baseler Straße,1,60,52.4265,13.3100
+Moltkestraße,1,50,52.4420,13.3140
+Steglitzer Damm,1,80,52.4470,13.3250
+Jungfernstieg,1,40,52.4380,13.2960
+Hildburghauser Straße,1,120,52.4180,13.3160
+Marienstraße,1,40,52.4355,13.2620

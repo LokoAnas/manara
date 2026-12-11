@@ -1,0 +1,4 @@
+# Only needed for AI_MODE=live. Pulls PyTorch (~2 GB) -- install on the day the
+# models are downloaded, not before.
+sentence-transformers>=3.3
+piper-tts>=1.2

@@ -1,0 +1,75 @@
+{
+  "_note": "FIKTIVE Demo-Fälle. Namen erfunden, Straßen real, Hausnummern erfunden.",
+  "needs": [
+    {
+      "raw_text": "Frau Weber, Goethestr. 12, 4. OG, Sauerstoffgerät, Akku fast leer, lebt allein, 78 Jahre",
+      "reporter_lang": "de", "person_name": "Weber", "address": "Goethestraße 12", "floor": "4. OG",
+      "lives_alone": true, "age": 78, "person_lang": "de", "category": "medical_power",
+      "summary_de": "Sauerstoffgerät ohne Strom, Akku fast leer, Person lebt allein im 4. OG",
+      "minutes_ago": 4, "contact": "030 555 2201"
+    },
+    {
+      "raw_text": "Herr Nowak, Lindenstraße 8, Insulin muss gekühlt werden, Kühlschrank aus seit heute Mittag",
+      "reporter_lang": "de", "person_name": "Nowak", "address": "Lindenstraße 8", "floor": "1. OG",
+      "lives_alone": false, "age": 61, "person_lang": "pl", "category": "medication",
+      "summary_de": "Insulin braucht Kühlung, Kühlschrank seit Mittag ohne Strom",
+      "minutes_ago": 22, "contact": null
+    },
+    {
+      "raw_text": "Meine Nachbarin im Teltower Damm 44 meldet sich seit gestern nicht, sie ist über 80 und schlecht zu Fuß",
+      "reporter_lang": "de", "person_name": "Schulz", "address": "Teltower Damm 44", "floor": "2. OG",
+      "lives_alone": true, "age": 84, "person_lang": "de", "category": "check_on_person",
+      "summary_de": "Nachbarin über 80 meldet sich seit gestern nicht, Wohnung 2. OG",
+      "minutes_ago": 35, "contact": "0171 4455667"
+    },
+    {
+      "raw_text": "Familie mit Baby, Clayallee 212, Wohnung ist eiskalt, Heizung aus",
+      "reporter_lang": "de", "person_name": "Demir", "address": "Clayallee 212", "floor": "3. OG",
+      "lives_alone": false, "age": 29, "person_lang": "tr", "category": "heat",
+      "summary_de": "Familie mit Säugling ohne Heizung, Wohnung ausgekühlt",
+      "minutes_ago": 48, "contact": null
+    },
+    {
+      "raw_text": "Herr Kowalski, Hindenburgdamm 30, Elektrorollstuhl ohne Strom, kommt nicht aus der Wohnung",
+      "reporter_lang": "de", "person_name": "Kowalski", "address": "Hindenburgdamm 30", "floor": "EG",
+      "lives_alone": true, "age": 66, "person_lang": "pl", "category": "medical_power",
+      "summary_de": "Elektrorollstuhl ohne Strom, Person kommt nicht aus der Wohnung",
+      "minutes_ago": 61, "contact": null
+    },
+    {
+      "raw_text": "Brauche Wasser und etwas zu essen, Berliner Straße 20, komme die Treppe nicht runter",
+      "reporter_lang": "de", "person_name": "Yilmaz", "address": "Berliner Straße 20", "floor": "4. OG",
+      "lives_alone": true, "age": 71, "person_lang": "tr", "category": "food_water",
+      "summary_de": "Lebensmittel und Wasser nötig, Person kommt Treppe nicht herunter",
+      "minutes_ago": 75, "contact": null
+    },
+    {
+      "raw_text": "Zwei Kinder allein zuhause, Mutter kommt nicht von der Arbeit zurück, Riemeisterstraße 14",
+      "reporter_lang": "de", "person_name": null, "address": "Riemeisterstraße 14", "floor": "2. OG",
+      "lives_alone": false, "age": null, "person_lang": "de", "category": "child_care",
+      "summary_de": "Zwei Kinder allein in der Wohnung, Mutter noch nicht zurück",
+      "minutes_ago": 90, "contact": "030 555 8812"
+    },
+    {
+      "raw_text": "Wie lange dauert der Stromausfall noch? Wir haben nichts zum Kochen, Drakestraße 11",
+      "reporter_lang": "de", "person_name": null, "address": "Drakestraße 11", "floor": null,
+      "lives_alone": false, "age": null, "person_lang": "de", "category": "information",
+      "summary_de": "Frage nach Dauer des Stromausfalls, keine Kochmöglichkeit",
+      "minutes_ago": 105, "contact": null
+    },
+    {
+      "raw_text": "Mein Mann ist gestürzt, er kann aufstehen, hat aber Schmerzen im Arm, Wilskistraße 5",
+      "reporter_lang": "de", "person_name": "Krüger", "address": "Wilskistraße 5", "floor": "1. OG",
+      "lives_alone": false, "age": 74, "person_lang": "de", "category": "medical_urgent",
+      "summary_de": "Sturz, Schmerzen im Arm, Person ansprechbar",
+      "minutes_ago": 120, "contact": "0160 2223344"
+    },
+    {
+      "raw_text": "Decken und eine Taschenlampe gebraucht, Argentinische Allee 22, dritte Etage",
+      "reporter_lang": "de", "person_name": "Petrenko", "address": "Argentinische Allee 22", "floor": "3. OG",
+      "lives_alone": false, "age": 38, "person_lang": "uk", "category": "heat",
+      "summary_de": "Decken und Taschenlampe benötigt, Wohnung dritte Etage",
+      "minutes_ago": 140, "contact": null
+    }
+  ]
+}

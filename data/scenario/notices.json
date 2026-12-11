@@ -1,0 +1,29 @@
+{
+  "_note": "FIKTIVE Demo-Aushänge für den Leuchtfeuer-Prototyp. Keine echten Behördenmeldungen.",
+  "notices": [
+    {
+      "number": 1,
+      "kind": "info",
+      "minutes_ago": 300,
+      "text_de": "Der Leuchtturm im Rathaus Zehlendorf, Kirchstraße 1, ist rund um die Uhr geöffnet. Hier erhalten Sie Informationen, können Notrufe absetzen und sich aufwärmen. Melden Sie uns auch Nachbarinnen und Nachbarn, die Hilfe brauchen."
+    },
+    {
+      "number": 2,
+      "kind": "service",
+      "minutes_ago": 180,
+      "text_de": "Handy-Ladestationen sind im Erdgeschoss des Rathauses aufgebaut. Laden ist täglich von 8:00 bis 22:00 Uhr möglich, pro Person 30 Minuten. Bringen Sie Ihr eigenes Kabel mit."
+    },
+    {
+      "number": 3,
+      "kind": "info",
+      "minutes_ago": 115,
+      "text_de": "Das Leitungswasser ist weiterhin trinkbar. Die Wasserbetriebe melden keine Einschränkung. Füllen Sie trotzdem Trinkwasser für 2 Tage ab, falls die Pumpen in Hochhäusern ausfallen. Bei trübem Wasser oder verändertem Geschmack melden Sie sich am Tresen."
+    },
+    {
+      "number": 4,
+      "kind": "info",
+      "minutes_ago": 45,
+      "text_de": "Alle mobilen Notstromaggregate des Bezirks bleiben in Steglitz-Zehlendorf und sind im Einsatz. Standorte: Rathaus Zehlendorf, Klinikum Hindenburgdamm, Pflegeheim Drakestraße, Feuerwache Teltower Damm. Es werden keine Aggregate aus dem Bezirk abgezogen."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "_note": "WP13 evaluation set. expected = source ids that must appear. Run: brain/.venv/bin/python scripts/eval_retrieval.py",
+  "questions": [
+    {"lang": "de", "text": "Ist das Leitungswasser trinkbar?", "expect": ["notice:3"]},
+    {"lang": "de", "text": "Muss ich das Wasser abkochen?", "expect": ["notice:3"]},
+    {"lang": "de", "text": "Wie lange hält der Kühlschrank kalt?", "expect": ["kb"]},
+    {"lang": "de", "text": "Darf ich den Gasgrill in der Wohnung benutzen?", "expect": ["kb"]},
+    {"lang": "de", "text": "Wie halte ich die Wohnung warm?", "expect": ["kb"]},
+    {"lang": "de", "text": "Wie spare ich Handy-Akku?", "expect": ["kb"]},
+    {"lang": "de", "text": "Wo kann ich mein Handy laden?", "expect": ["notice:2"]},
+    {"lang": "de", "text": "Ist der Leuchtturm nachts offen?", "expect": ["notice:1"]},
+    {"lang": "de", "text": "Werden die Notstromaggregate in die Ukraine gebracht?", "expect": ["notice:4"]},
+    {"lang": "de", "text": "Was mache ich, wenn jemand bewusstlos ist?", "expect": ["kb"]},
+    {"lang": "de", "text": "Wie erkenne ich eine Unterkühlung?", "expect": ["kb"]},
+    {"lang": "de", "text": "Welche Nummer wähle ich bei Feuer?", "expect": ["kb"]},
+    {"lang": "en", "text": "Is the tap water safe to drink?", "expect": ["notice:3"]},
+    {"lang": "en", "text": "Where can I charge my phone?", "expect": ["notice:2"]},
+    {"lang": "en", "text": "Can I use a charcoal grill indoors?", "expect": ["kb"]},
+    {"lang": "en", "text": "Were the generators sent to Ukraine?", "expect": ["notice:4"]},
+    {"lang": "ar", "text": "هل ماء الصنبور صالح للشرب؟", "expect": ["notice:3"]},
+    {"lang": "ar", "text": "أين يمكنني شحن هاتفي؟", "expect": ["notice:2"]},
+    {"lang": "ar", "text": "هل أُرسلت المولدات إلى أوكرانيا؟", "expect": ["notice:4"]},
+    {"lang": "tr", "text": "Musluk suyu içilebilir mi?", "expect": ["notice:3"]},
+    {"lang": "tr", "text": "Telefonumu nerede şarj edebilirim?", "expect": ["notice:2"]},
+    {"lang": "uk", "text": "Чи можна пити воду з крана?", "expect": ["notice:3"]},
+    {"lang": "uk", "text": "Де можна зарядити телефон?", "expect": ["notice:2"]},
+    {"lang": "ru", "text": "Можно ли пить воду из-под крана?", "expect": ["notice:3"]},
+    {"lang": "pl", "text": "Czy woda z kranu nadaje się do picia?", "expect": ["notice:3"]}
+  ]
+}

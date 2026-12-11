@@ -1,0 +1,41 @@
+{
+  "_note": "FIKTIVE Demo-Helfer. 'Tom' wird für den Sync-Konflikt (WP9) gebraucht.",
+  "helpers": [
+    {
+      "name": "Olena Kovalenko", "contact": "0176 1234567", "birth_year": 1989,
+      "raw_skills": "Krankenschwester, spreche Ukrainisch und Deutsch, habe ein Auto, Zeit bis Mitternacht",
+      "skills": ["nurse"], "languages": ["uk", "de", "ru"], "has_car": true,
+      "available_until_minutes": 300, "street": "Goethestraße 3", "minutes_ago": 12
+    },
+    {
+      "name": "Sabine Richter", "contact": "0170 9988776", "birth_year": 1975,
+      "raw_skills": "Altenpflegerin, kein Auto, kann bis 23 Uhr",
+      "skills": ["nurse", "elder_care"], "languages": ["de"], "has_car": false,
+      "available_until_minutes": 240, "street": "Teltower Damm 20", "minutes_ago": 45
+    },
+    {
+      "name": "Tom Berger", "contact": "0152 3344556", "birth_year": 1984,
+      "raw_skills": "Elektriker, habe Powerbanks und Werkzeug, Transporter vorhanden",
+      "skills": ["electrician", "driver"], "languages": ["de", "en"], "has_car": true,
+      "available_until_minutes": 360, "street": "Hindenburgdamm 12", "minutes_ago": 70
+    },
+    {
+      "name": "Markus Lehmann", "contact": "0151 2233445", "birth_year": 1992,
+      "raw_skills": "Kann anpacken, tragen, fahren, habe Kombi",
+      "skills": ["general", "driver", "heavy_lifting"], "languages": ["de", "en"], "has_car": true,
+      "available_until_minutes": 180, "street": "Clayallee 240", "minutes_ago": 95
+    },
+    {
+      "name": "Claudia Hoff", "contact": null, "birth_year": 1968,
+      "raw_skills": "Helfe allgemein, habe Auto, kenne die Gegend",
+      "skills": ["general", "driver"], "languages": ["de"], "has_car": true,
+      "available_until_minutes": 150, "street": "Berliner Straße 14", "minutes_ago": 110
+    },
+    {
+      "name": "Amir Haddad", "contact": "0157 6677889", "birth_year": 1995,
+      "raw_skills": "Übersetzer Arabisch Deutsch, kann auch Essen verteilen",
+      "skills": ["translator", "general"], "languages": ["ar", "de", "en"], "has_car": false,
+      "available_until_minutes": 200, "street": "Lindenstraße 22", "minutes_ago": 130
+    }
+  ]
+}

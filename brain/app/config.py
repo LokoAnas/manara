@@ -1,0 +1,117 @@
+"""Central configuration. Everything comes from .env (see .env.example)."""
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(REPO_ROOT / ".env", REPO_ROOT / ".env.example"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # node identity
+    node_id: str = "zehlendorf-rathaus"
+    node_name: str = "Leuchtturm Rathaus Zehlendorf"
+    brain_host: str = "0.0.0.0"
+    brain_port: int = 8080
+    public_base_url: str = "http://10.42.0.1"
+    staff_pin: str = "4711"
+    db_path: str = "./data/leuchtfeuer.db"
+    media_dir: str = "./data/media"
+
+    # ai
+    ai_mode: str = "mock"  # live | mock
+    lemonade_base_url: str = "http://localhost:13305/api/v1"
+    lemonade_api_key: str = "lemonade"
+    llm_model_performance: str = "Gemma-4-E2B-it-GGUF"
+    llm_model_saver: str = "Gemma-4-E2B-it-GGUF"
+    stt_model: str = "Whisper-Large-v3-Turbo"
+    embed_model: str = "intfloat/multilingual-e5-small"
+    piper_voices_dir: str = "./data/voices"
+    llm_timeout_s: int = 60
+    llm_max_concurrency: int = 2
+
+    # embeddings (contract addition)
+    embed_backend: str = "auto"  # auto | hash | live
+    kb_min_score_hash: float = 0.12
+    kb_min_score_live: float = 0.78
+    cluster_join_hash: float = 0.55
+    cluster_join_live: float = 0.82
+
+    # languages / power / sync
+    langs: str = "de,de-LS,en,ar,tr,uk,ru,pl"
+    power_simulate: int = 1
+    power_saver_threshold: int = 50
+    runtime_perf_min: int = 170
+    runtime_saver_min: int = 380
+    runtime_measured_on: str = ""
+    sync_hmac_key: str = "change-me-district-key"
+
+    leuchtturm_lat: float = 52.4336
+    leuchtturm_lon: float = 13.2590
+
+    # ---------------- derived ----------------
+    @property
+    def lang_list(self) -> list[str]:
+        return [x.strip() for x in self.langs.split(",") if x.strip()]
+
+    @property
+    def is_mock(self) -> bool:
+        return self.ai_mode.lower() == "mock"
+
+    @property
+    def embed_backend_resolved(self) -> str:
+        if self.embed_backend != "auto":
+            return self.embed_backend
+        return "hash" if self.is_mock else "live"
+
+    @property
+    def kb_min_score(self) -> float:
+        return (
+            self.kb_min_score_hash
+            if self.embed_backend_resolved == "hash"
+            else self.kb_min_score_live
+        )
+
+    @property
+    def cluster_join_threshold(self) -> float:
+        return (
+            self.cluster_join_hash
+            if self.embed_backend_resolved == "hash"
+            else self.cluster_join_live
+        )
+
+    def path(self, raw: str) -> Path:
+        p = Path(raw)
+        return p if p.is_absolute() else (REPO_ROOT / p).resolve()
+
+    @property
+    def db_file(self) -> Path:
+        return self.path(self.db_path)
+
+    @property
+    def media_path(self) -> Path:
+        return self.path(self.media_dir)
+
+    @property
+    def voices_path(self) -> Path:
+        return self.path(self.piper_voices_dir)
+
+    @property
+    def data_path(self) -> Path:
+        return REPO_ROOT / "data"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()

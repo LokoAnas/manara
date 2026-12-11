@@ -1,0 +1,35 @@
+{
+  "_note": "Deterministic fallbacks (PLAN Appendix D). de/en written by hand; ar/tr/uk/ru/pl are drafts and MUST be checked by a native speaker before the demo (see needs_native_check).",
+  "needs_native_check": ["ar", "tr", "uk", "ru", "pl"],
+  "emergency": {
+    "de": ["keine luft", "bekommt keine luft", "atmet nicht", "bewusstlos", "nicht ansprechbar", "brustschmerz", "schmerzen in der brust", "blutet stark", "starke blutung", "herzinfarkt", "schlaganfall", "krampfanfall"],
+    "en": ["can t breathe", "cannot breathe", "not breathing", "unconscious", "unresponsive", "chest pain", "bleeding heavily", "heavy bleeding", "heart attack", "stroke", "seizure"],
+    "ar": ["لا يستطيع التنفس", "لا يتنفس", "فاقد الوعي", "الم في الصدر", "نزيف شديد", "نوبة قلبية", "سكتة دماغية"],
+    "tr": ["nefes alamiyor", "nefes almiyor", "bilinci kapali", "bayildi", "gogus agrisi", "cok kanama", "kalp krizi", "felc"],
+    "uk": ["не дихає", "не дихаэ", "непритомний", "біль у грудях", "сильна кровотеча", "інфаркт", "інсульт"],
+    "ru": ["не дышит", "без сознания", "боль в груди", "сильное кровотечение", "инфаркт", "инсульт"],
+    "pl": ["nie oddycha", "nieprzytomny", "bol w klatce", "silne krwawienie", "zawal", "udar"]
+  },
+  "categories": {
+    "medical_power": ["sauerstoff", "sauerstoffgerat", "oxygen", "beatmung", "beatmungsgerat", "ventilator", "dialyse", "dialysis", "elektrorollstuhl", "konzentrator", "concentrator", "اكسجين", "oksijen", "кисень", "кислород", "tlen"],
+    "medical_urgent": ["schmerzen", "fieber", "sturz", "gestuerzt", "gestuerzt", "verletzt", "wound", "injured", "pain", "fever"],
+    "medication": ["insulin", "medikament", "medikamente", "kuhlschrank", "kuhlung", "fridge", "medicine", "ilac", "ліки", "лекарство", "lek"],
+    "mobility": ["treppe", "treppen", "rollstuhl", "gehbehindert", "kann nicht raus", "kommt nicht raus", "stairs", "wheelchair", "bettlagerig"],
+    "heat": ["kalt", "kalte", "frier", "friert", "heizung", "cold", "heating", "soguk", "холодно", "zimno"],
+    "food_water": ["essen", "lebensmittel", "hunger", "wasser", "durst", "food", "water", "su", "вода", "woda", "ماء"],
+    "child_care": ["baby", "saugling", "kind", "kinder", "child", "children", "bebek", "дитина", "ребенок", "dziecko"],
+    "information": ["frage", "information", "wann", "wo", "wie lange", "question", "info"],
+    "check_on_person": ["nachsehen", "nachschauen", "meldet sich nicht", "erreiche ich nicht", "check on", "not answering", "schaut jemand"]
+  },
+  "skills": {
+    "nurse": ["krankenschwester", "krankenpfleger", "pflegekraft", "pflege", "nurse", "altenpfleger", "медсестра", "hemsire", "pielegniarka"],
+    "doctor": ["arzt", "arztin", "doctor", "medizin", "notarzt", "лікар", "врач", "doktor"],
+    "first_aid": ["erste hilfe", "ersthelfer", "first aid", "sanitater", "rettungssanitater"],
+    "driver": ["fahrer", "fahren", "driver", "transport", "lieferung"],
+    "heavy_lifting": ["tragen", "heben", "stark", "lifting", "carry", "umzug"],
+    "electrician": ["elektriker", "elektro", "electrician", "strom", "generator", "technik"],
+    "translator": ["ubersetzer", "ubersetzen", "dolmetscher", "translator", "interpreter", "spricht"],
+    "child_care": ["kinderbetreuung", "erzieher", "erzieherin", "child care", "babysitter", "kita"],
+    "elder_care": ["altenpflege", "senioren", "elder care", "betreuung alterer"]
+  }
+}
