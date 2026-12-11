@@ -39,13 +39,13 @@ test("pause submits one complete turn and mutes until rearmed", () => {
   feed(0.4, 0.1);
   assert.deepEqual(messages, ["voice"]);
   feed(1.4, 0);
-  assert.equal(messages[1].length, 2.9 * 16000);
+  assert.equal(messages[1].length, 2.7 * 16000);
   feed(2, 0.1);
   feed(2, 0);
   assert.equal(messages.length, 2);
   mode("listening");
   feed(0.3, 0.1);
-  mode("finish");
+  feed(1.2, 0);
   assert.equal(messages.length, 4);
 });
 
@@ -66,4 +66,20 @@ test("cap long turns at 30 seconds", () => {
   mode("listening");
   feed(31, 0.2);
   assert.equal(messages[1].length, 480000);
+});
+
+test("steady background sound and brief clicks do not hold the turn open", () => {
+  const { mode, feed, messages } = microphone();
+  mode("listening");
+  feed(0.8, 0.1);
+  feed(0.6, 0.015);
+  feed(0.04, 0.12);
+  feed(0.56, 0.015);
+  assert.equal(messages.length, 2);
+  mode("listening");
+  feed(2, 0.015);
+  assert.equal(messages.length, 2);
+  feed(0.6, 0.1);
+  feed(1.2, 0.015);
+  assert.equal(messages.length, 4);
 });

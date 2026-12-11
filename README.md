@@ -76,8 +76,8 @@ and the USB bundle import including duplicates and the Tom conflict.
 ## Talk on the resident home page
 
 Choose a language and tap **Start conversation** on the home page.
-The browser requests the microphone once. Speak, then pause for 1.4 seconds
-or tap Send question. Each utterance lasts at most 30 seconds. The browser
+The browser requests the microphone once. Speak, then pause for about 1.2 seconds.
+No additional tap is needed. Each utterance lasts at most 30 seconds. The browser
 submits the transcript automatically and reads the validated answer aloud.
 Speak over the answer or tap Interrupt to take the next turn. Use headphones
 if the device picks up its own speaker.

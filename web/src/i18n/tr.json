@@ -10,7 +10,7 @@
   "home.emergency_footer": "Acil durum? Hemen danışmadaki görevliye söyleyin. 112'yi arayın.",
   "ask.title": "Soru sor", "ask.placeholder": "Sorunuzu yazın …", "talk.start": "Sohbeti başlat",
   "talk.listening": "Dinliyorum. Hazır olduğunuzda konuşun.",
-  "talk.voice": "Dinliyorum. Göndermek için duraklayın.",
+  "talk.voice": "Dinliyorum…",
   "talk.speaking": "Konuşuyorum. Sözümü kesebilirsiniz.",
   "talk.end": "Sohbeti bitir",
   "talk.interrupt": "Sözü kes ve konuş",

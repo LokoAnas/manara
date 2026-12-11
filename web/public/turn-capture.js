@@ -7,19 +7,16 @@ class TurnCapture extends AudioWorkletProcessor {
     this.at = 0;
     this.noise = 0.003;
     this.reset("mute");
-    this.port.onmessage = ({ data }) => {
-      if (data === "finish") {
-        if (this.active) this.finish();
-      } else {
-        this.reset(data);
-      }
-    };
+    this.port.onmessage = ({ data }) => this.reset(data);
   }
 
   reset(mode) {
     this.mode = mode;
     this.frames = [];
     this.active = false;
+    this.voiceLevel = 0;
+    this.continuation = 0;
+    this.tailNoise = 0;
     this.hits = this.quiet = this.age = this.at = 0;
   }
 
@@ -49,9 +46,23 @@ class TurnCapture extends AudioWorkletProcessor {
       this.mode = "listening";
       this.port.postMessage("voice");
     }
-    this.quiet = loud ? 0 : this.quiet + 1;
-    // 1.4 seconds of silence or a maximum 30-second utterance.
-    if (this.quiet >= 70 || this.frames.length >= 1500) this.finish();
+    // A fan or distant voices can stay above the initial onset threshold.
+    // Compare the tail with recent speech, and ignore isolated clicks.
+    const speech = loud && rms >= Math.min(0.04, this.voiceLevel * 0.22);
+    this.continuation = speech ? this.continuation + 1 : 0;
+    this.quiet++;
+    if (this.continuation >= 3) {
+      this.voiceLevel = Math.max(this.voiceLevel * 0.97, Math.min(0.18, rms));
+      this.quiet = 0;
+      this.tailNoise = 0;
+    } else if (!speech) {
+      this.tailNoise += Math.min(rms, 0.025);
+    }
+    // 60 frames of 20 ms each. Carry the room level into the next turn.
+    if (this.quiet >= 60) {
+      this.noise = this.tailNoise / this.quiet;
+      this.finish();
+    } else if (this.frames.length >= 1500) this.finish();
   }
 
   process(inputs) {

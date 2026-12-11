@@ -67,9 +67,9 @@ export function Talk() {
             <strong className="text-xl">{t(view.phase === "thinking" ? "ask.thinking" : "talk." + view.phase)}</strong>
           </div>
           <PrimaryButton tone="ink" onClick={() => session.current?.end()}>{t("talk.end")}</PrimaryButton>
-          {["voice", "speaking", "preparing"].includes(view.phase) && (
+          {(view.phase === "speaking" || view.phase === "preparing") && (
             <GhostButton onClick={() => session.current?.interrupt()}>
-              {t(view.phase === "voice" ? "ask.send" : "talk.interrupt")}
+              {t("talk.interrupt")}
             </GhostButton>
           )}
           {view.warning && <p role="alert">{t(view.warning)}</p>}

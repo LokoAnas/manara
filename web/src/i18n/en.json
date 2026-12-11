@@ -21,7 +21,7 @@
   "ask.placeholder": "Type your question …",
   "talk.start": "Start conversation",
   "talk.listening": "Listening… Speak when ready.",
-  "talk.voice": "Listening… Pause to send.",
+  "talk.voice": "Listening…",
   "talk.speaking": "Speaking… You can interrupt.",
   "talk.end": "End conversation",
   "talk.interrupt": "Interrupt and speak",

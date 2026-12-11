@@ -95,8 +95,7 @@ export class Conversation {
   }
 
   interrupt() {
-    if (this.view.phase === "voice") this.capture?.port.postMessage("finish");
-    else if (this.view.phase === "speaking" || this.view.phase === "preparing") {
+    if (this.view.phase === "speaking" || this.view.phase === "preparing") {
       this.job.abort();
       this.stopPlayback();
       this.listen();

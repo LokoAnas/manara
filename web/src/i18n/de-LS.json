@@ -24,7 +24,7 @@
  "ask.placeholder": "Schreiben Sie Ihre Frage.",
  "talk.start": "Gespräch starten",
   "talk.listening": "Ich höre zu. Sprechen Sie jetzt.",
-  "talk.voice": "Ich höre zu. Machen Sie zum Senden eine Pause.",
+  "talk.voice": "Ich höre zu.",
   "talk.speaking": "Ich spreche. Sie können mich unterbrechen.",
   "talk.end": "Gespräch beenden",
   "talk.interrupt": "Selbst sprechen",
