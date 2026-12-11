@@ -1257,7 +1257,20 @@ it.
   answer.
 - `scripts/download_models.sh` uses `uv` when present and sets `PYTHONPATH`.
 
-### F.9 Still open
+### F.9 Offline Berlin map on the staff dashboard
+
+`MapPanel` no longer draws a bare lat/lon scatter. `web/src/staff/
+berlin-districts.json` (43 KB, simplified ALKIS Bezirke geometry, Geoportal
+Berlin, dl-de/zero-2.0) gives the twelve district outlines, so the situation
+map reads as Berlin without a single map tile or network request.
+
+A toggle switches between the response area (the `streets.csv` bounding box)
+and the whole city, the projection corrects longitude by `cos(latitude)` so
+the shapes are not stretched, and a missing bounding box now falls back to the
+city outline instead of an empty panel. Labels go through the staff i18n, and
+the attribution line stays visible under the map.
+
+### F.10 Still open
 
 - Piper voices are not downloaded (`data/voices/` is empty), so spoken output
   is the demo chime. `python -m piper.download_voices` per Appendix C.
