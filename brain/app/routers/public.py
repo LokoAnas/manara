@@ -7,7 +7,7 @@ import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, UploadFile
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .. import db, geo, texts
 from ..ai import llm
@@ -61,7 +61,9 @@ async def streets() -> dict:
 
 # --------------------------------------------------------------------------- #
 @router.post("/audio")
-async def audio(file: UploadFile = File(...), lang: str = Form("de")) -> dict:
+async def audio(
+    file: UploadFile = File(...), lang: str = Form("de"), partial: bool = Form(False),
+) -> dict:
     suffix = Path(file.filename or "rec.webm").suffix.lower() or ".webm"
     if suffix not in SUPPORTED_UPLOAD:
         suffix = ".webm"
@@ -69,7 +71,7 @@ async def audio(file: UploadFile = File(...), lang: str = Form("de")) -> dict:
     tmp = Path(tempfile.gettempdir()) / f"lf-{audio_id}{suffix}"
     tmp.write_bytes(await file.read())
     try:
-        transcript = await transcribe(tmp, lang)
+        transcript = await transcribe(tmp, lang, partial=partial)
     except AIError as exc:
         log.warning("transcription failed: %s", exc)
         raise HTTPException(
@@ -78,10 +80,16 @@ async def audio(file: UploadFile = File(...), lang: str = Form("de")) -> dict:
         ) from exc
     finally:
         tmp.unlink(missing_ok=True)
-    return {"audio_id": audio_id, "transcript": transcript, "lang": lang}
+    return {"audio_id": audio_id, "transcript": transcript, "lang": lang, "simulated": settings.is_mock}
+
+
+class PreviousTurn(BaseModel):
+    question: str = Field(min_length=1, max_length=1200)
+    answer: str = Field(min_length=1, max_length=1600)
 
 
 class AskIn(BaseModel):
+    history: list[PreviousTurn] = Field(default_factory=list, max_length=4)
     text: str
     lang: str = "de"
 
@@ -90,7 +98,9 @@ class AskIn(BaseModel):
 async def ask_endpoint(payload: AskIn, background: BackgroundTasks) -> dict:
     if not payload.text.strip():
         raise HTTPException(status_code=400, detail={"error": "empty", "message": "Keine Frage übergeben."})
-    result = await ask.answer_question(payload.text, payload.lang)
+    result = await ask.answer_question(
+        payload.text, payload.lang, history=[turn.model_dump() for turn in payload.history],
+    )
     background.add_task(_post_question, result["question_id"])
     return result
 

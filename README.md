@@ -74,7 +74,50 @@ sign-up, matching, confirmation, the 8-language announcement with the number
 guard, the flyer, the rumour wave, the situation report, battery saver mode,
 and the USB bundle import including duplicates and the Tom conflict.
 
-## Going live (once the models are on disk)
+## Talk on the resident home page
+
+Choose a language and tap **Start conversation** on the home page.
+The browser requests the microphone once. Speak, then pause for about 1.2 seconds.
+No additional tap is needed. Each utterance lasts at most 30 seconds. The browser
+submits the transcript automatically and reads the validated answer aloud.
+Speak over the answer or tap Interrupt to take the next turn. Use headphones
+if the device picks up its own speaker.
+
+During speech the browser sends a first audio preview after about 0.6 seconds,
+then refreshes it roughly every 0.8 seconds as recognition allows. Draft words
+can change. Only the final transcript goes to the question service. Set
+`STT_PREVIEW_MODEL` to a faster installed multilingual recognizer if needed.
+By default the preview shares the final Whisper model. Mock mode skips drafts. It keeps the latest exchange and a brief preview
+of the previous one on screen until the conversation ends.
+
+The last four exchanges are sent with each follow-up to resolve references.
+Earlier turns are never evidence. The server retrieves current sources and
+keeps the existing emergency and citation checks. Ending the conversation
+clears the browser's turn history. The existing question log is unchanged.
+End conversation, Escape, hiding the page, navigating away or one minute
+of idle listening releases the microphone.
+
+Continuous mode needs localhost or HTTPS and AudioWorklet. On plain HTTP
+the home screen offers an audio file. **Ask a question** retains editable
+dictation, file input and typing. To run the microphone timing tests, use
+`node --test web/tests/turn-capture.test.mjs` from the repository root.
+
+Mock mode returns a sample transcript and a chime. For real speech, run
+Lemonade and install FFmpeg on the host. Existing installations should set
+these entries in the local `.env` file before rebuilding the index.
+The shared text model applies to all prompts on the selected power profile.
+
+```dotenv
+AI_MODE=live
+LLM_MODEL_PERFORMANCE=Qwen3.5-9B-GGUF
+LLM_MODEL_SAVER=Qwen3.5-4B-GGUF
+STT_MODEL=Whisper-Large-v3-Turbo
+EMBED_MODEL=intfloat/multilingual-e5-small
+EMBED_BACKEND=auto
+PIPER_VOICES_DIR=./data/voices
+```
+
+## Going live (from the repository root)
 
 ```bash
 brew install ffmpeg             # needed for speech-to-text
@@ -126,6 +169,8 @@ Three things that bite:
   — and leave `llamacpp.args` empty.
 * **The link is slow.** ~120 ms RTT with 150 ms spikes on venue Wi-Fi, worse as
   the room fills, hence `LLM_TIMEOUT_S=90`.
+
+Check `/api/health` for `ai_mode=live`, the embedding backend and the model in use.
 
 ## Repository map
 

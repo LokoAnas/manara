@@ -35,18 +35,20 @@ async def to_wav16k(src: Path) -> Path:
     )
     await proc.communicate()
     if proc.returncode != 0 or not dst.exists():
+        dst.unlink(missing_ok=True)
         raise AIError("ffmpeg conversion failed")
     return dst
 
 
-async def transcribe(wav_path: Path, lang: str | None = None) -> str:
+async def transcribe(wav_path: Path, lang: str | None = None, *, partial: bool = False) -> str:
     if settings.is_mock:
         await asyncio.sleep(0.4)
         return mock_transcript(lang)
 
     wav = await to_wav16k(Path(wav_path))
     url = settings.lemonade_base_url.rstrip("/") + "/audio/transcriptions"
-    data = {"model": settings.stt_model}
+    model = settings.stt_preview_model if partial and settings.stt_preview_model else settings.stt_model
+    data = {"model": model}
     if lang:
         data["language"] = lang.split("-")[0]
     try:
@@ -62,4 +64,7 @@ async def transcribe(wav_path: Path, lang: str | None = None) -> str:
             payload = response.json()
     except Exception as exc:
         raise AIError(f"transcription failed: {exc}") from exc
+    finally:
+        if wav != wav_path:
+            wav.unlink(missing_ok=True)
     return (payload.get("text") or "").strip()

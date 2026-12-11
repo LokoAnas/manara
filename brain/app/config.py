@@ -32,8 +32,11 @@ class Settings(BaseSettings):
     ai_mode: str = "mock"  # live | mock
     lemonade_base_url: str = "http://localhost:13305/api/v1"
     lemonade_api_key: str = "lemonade"
+    # Defaults name models that are actually pulled on the laptop; Qwen3.5-9B
+    # is not one of them.
     llm_model_performance: str = "Gemma-4-E2B-it-GGUF"
-    llm_model_saver: str = "Gemma-4-E2B-it-GGUF"
+    llm_model_saver: str = "Qwen3-1.7B-GGUF"
+    stt_preview_model: str = ""  # optional faster model for partial captions
     stt_model: str = "Whisper-Large-v3-Turbo"
     embed_model: str = "intfloat/multilingual-e5-small"
     piper_voices_dir: str = "./data/voices"

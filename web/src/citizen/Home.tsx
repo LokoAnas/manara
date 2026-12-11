@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { getNotices, type Notice } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { Talk } from "./Talk";
 import { Band } from "../components/ui";
 import { Shell } from "../components/Shell";
 
@@ -34,6 +35,8 @@ export function Home() {
           <span className="mt-1 block text-lg font-bold leading-snug">{latest.ticker}</span>
         </button>
       ) : null}
+
+      <Talk key={lang} />
 
       <nav>
         <Band

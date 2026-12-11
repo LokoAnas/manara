@@ -80,7 +80,10 @@ def label_simulated(answer: str, used_ids: list[str]) -> str:
     return answer
 
 
-async def answer_question(text_in: str, lang: str = "de", *, is_simulated: int = 0) -> dict:
+async def answer_question(
+    text_in: str, lang: str = "de", *, is_simulated: int = 0,
+    history: list[dict[str, str]] | None = None,
+) -> dict:
     text_in = (text_in or "").strip()
     if not text_in:
         raise ValueError("empty question")
@@ -102,6 +105,12 @@ async def answer_question(text_in: str, lang: str = "de", *, is_simulated: int =
 
     # 2. retrieve
     sources: list[Source] = retrieve(text_in)
+    # Keep fresh hits first. A short follow-up may omit the subject entirely.
+    recent = (history or [])[-4:]
+    if recent and len(text_in.split()) <= 12:
+        context = recent[-1]["question"] + " " + text_in
+        seen = {s.id for s in sources}
+        sources.extend(s for s in retrieve(context, k=2) if s.id not in seen)
     ids = [s.id for s in sources]
 
     # 3. ask the model
@@ -114,6 +123,7 @@ async def answer_question(text_in: str, lang: str = "de", *, is_simulated: int =
                 "available_source_ids": ids,
                 "sources": [s.as_dict() for s in sources],
                 "simulated_label": SIMULATED_LABEL,
+                "history": json.dumps(recent, ensure_ascii=False),
             },
             AskOut,
         )
