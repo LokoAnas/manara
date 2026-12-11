@@ -35,6 +35,7 @@ async def to_wav16k(src: Path) -> Path:
     )
     await proc.communicate()
     if proc.returncode != 0 or not dst.exists():
+        dst.unlink(missing_ok=True)
         raise AIError("ffmpeg conversion failed")
     return dst
 
@@ -62,4 +63,7 @@ async def transcribe(wav_path: Path, lang: str | None = None) -> str:
             payload = response.json()
     except Exception as exc:
         raise AIError(f"transcription failed: {exc}") from exc
+    finally:
+        if wav != wav_path:
+            wav.unlink(missing_ok=True)
     return (payload.get("text") or "").strip()

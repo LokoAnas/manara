@@ -1,0 +1,74 @@
+"""Contracts for the resident voice path, without downloading model weights."""
+import sys
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import pytest
+
+from app.ai import llm, stt, tts
+from app.config import Settings, settings
+from app.modules import power
+
+
+def test_local_config_overrides_template(tmp_path, monkeypatch):
+    monkeypatch.delenv("AI_MODE")
+    example = tmp_path / ".env.example"
+    local = tmp_path / ".env"
+    example.write_text("AI_MODE=mock")
+    local.write_text("AI_MODE=live")
+    assert [p.name for p in Settings.model_config["env_file"]] == [example.name, local.name]
+    config = Settings(_env_file=(example, local))
+    assert config.embed_backend_resolved == "live"
+
+
+@pytest.mark.asyncio
+async def test_whisper_upload_and_cleanup(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "ai_mode", "live")
+    source = tmp_path / "input.webm"
+    wav = tmp_path / "converted.wav"
+    wav.write_bytes(b"test")
+    monkeypatch.setattr(stt, "to_wav16k", AsyncMock(return_value=wav))
+
+    async def post(client, url, *, data, files, headers):
+        assert url.endswith("/audio/transcriptions")
+        assert data == {"model": "Whisper-Large-v3-Turbo", "language": "de"}
+        assert files["file"][1].read() == b"test"
+        return SimpleNamespace(raise_for_status=lambda: None, json=lambda: {"text": " Hallo "})
+
+    monkeypatch.setattr(stt.httpx.AsyncClient, "post", post)
+    assert await stt.transcribe(source, "de-LS") == "Hallo"
+    assert not wav.exists()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode,model", [("performance", "Qwen3.5-9B-GGUF"), ("saver", "Qwen3.5-4B-GGUF")])
+async def test_qwen_request(monkeypatch, mode, model):
+    config = Settings(_env_file=None)
+    monkeypatch.setattr(settings, "ai_mode", "live")
+    for profile in ("performance", "saver"):
+        field = "llm_model_" + profile
+        monkeypatch.setattr(settings, field, getattr(config, field))
+    monkeypatch.setitem(power._state, "mode", mode)
+    create = AsyncMock(return_value=SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="{}"))]))
+    monkeypatch.setattr(llm, "_client", lambda: SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create))))
+    assert await llm.chat([{"role": "user", "content": "Question"}]) == "{}"
+    assert create.call_args.kwargs["model"] == model
+    assert create.call_args.kwargs["extra_body"]["enable_thinking"] is False
+
+
+def test_live_piper_does_not_replay_demo_chime(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "media_dir", str(tmp_path))
+    monkeypatch.setattr(settings, "piper_voices_dir", str(tmp_path))
+    voice = tmp_path / "en_US-lessac-medium.onnx"
+    voice.touch()
+    demo = tts._synth("en", "Hello")
+    monkeypatch.setattr(settings, "ai_mode", "live")
+
+    def synth(cmd, **kwargs):
+        assert cmd[:5] == [sys.executable, "-m", "piper", "-m", str(voice)]
+        assert cmd[-1] == "Hello"
+        (tmp_path / "tts" / cmd[6]).write_bytes(b"test")
+
+    monkeypatch.setattr(tts.subprocess, "run", synth)
+    live = tts._synth("en", "Hello")
+    assert live and live != demo

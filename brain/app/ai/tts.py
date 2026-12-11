@@ -12,6 +12,7 @@ import logging
 import math
 import struct
 import subprocess
+import sys
 import wave
 from pathlib import Path
 
@@ -81,7 +82,7 @@ def _run_piper(path: Path, lang: str, text: str) -> bool:
         return False
     try:
         subprocess.run(
-            ["python", "-m", "piper", "-m", str(voice), "-f", str(path), "--", text],
+            [sys.executable, "-m", "piper", "-m", str(voice), "-f", str(path), "--", text],
             check=True, capture_output=True, timeout=120,
         )
         return path.exists()
@@ -91,7 +92,7 @@ def _run_piper(path: Path, lang: str, text: str) -> bool:
 
 
 def _synth(lang: str, text: str) -> str | None:
-    digest = sha256(f"{lang}|{text}")[:20]
+    digest = sha256(f"{settings.ai_mode}|{VOICES.get(lang)}|{lang}|{text}")[:20]
     path = media_dir() / f"{digest}.wav"
     if path.exists():
         return f"/media/tts/{path.name}"

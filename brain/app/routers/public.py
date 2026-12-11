@@ -69,7 +69,7 @@ async def audio(file: UploadFile = File(...), lang: str = Form("de")) -> dict:
         ) from exc
     finally:
         tmp.unlink(missing_ok=True)
-    return {"audio_id": audio_id, "transcript": transcript, "lang": lang}
+    return {"audio_id": audio_id, "transcript": transcript, "lang": lang, "simulated": settings.is_mock}
 
 
 class AskIn(BaseModel):

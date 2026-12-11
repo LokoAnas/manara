@@ -113,6 +113,8 @@ async def chat(
                 messages=messages,
                 temperature=temperature,
                 max_tokens=max_tokens,
+                # Keep the short JSON response budget for the answer itself.
+                extra_body={"enable_thinking": False} if used.startswith("Qwen3.5-") else None,
             )
         except Exception as exc:
             raise AIError(str(exc)) from exc

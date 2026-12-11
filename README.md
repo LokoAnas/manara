@@ -73,16 +73,42 @@ sign-up, matching, confirmation, the 8-language announcement with the number
 guard, the flyer, the rumour wave, the situation report, battery saver mode,
 and the USB bundle import including duplicates and the Tom conflict.
 
-## Going live (once the models are on disk)
+## Talk on the resident home page
+
+Choose a language, tap the microphone, speak and tap again to stop. Recording
+also ends after 30 seconds. Check or edit the transcript before sending it.
+Voice questions play the answer automatically when the browser allows it.
+Use Read aloud to replay or start manually. Text and sources remain available
+if speech fails. On plain HTTP, choose a recording from the phone or type.
+The captive portal and first-run language picker do not request mic access.
+
+Mock mode returns a sample transcript and a chime. For real speech, run
+Lemonade and install FFmpeg on the host. Existing installations should set
+these entries in the local `.env` file before rebuilding the index.
+The shared text model applies to all prompts on the selected power profile.
+
+```dotenv
+AI_MODE=live
+LLM_MODEL_PERFORMANCE=Qwen3.5-9B-GGUF
+LLM_MODEL_SAVER=Qwen3.5-4B-GGUF
+STT_MODEL=Whisper-Large-v3-Turbo
+EMBED_MODEL=intfloat/multilingual-e5-small
+EMBED_BACKEND=auto
+PIPER_VOICES_DIR=./data/voices
+```
+
+## Going live (from the repository root)
 
 ```bash
 scripts/download_models.sh      # Lemonade models, Piper voices, e5 embeddings
-brew install ffmpeg             # needed for speech-to-text
+brain/.venv/bin/python scripts/check_env.py
 # .env: AI_MODE=live
-cd brain && .venv/bin/python -m app.kb.ingest ../data/kb    # re-embed with e5
+(cd brain && .venv/bin/python -m app.kb.ingest ../data/kb)
+(cd web && npm run build)
 scripts/run_brain.sh
 ```
 
+Check `/api/health` for `ai_mode=live`, `embed_backend=live` and the selected Qwen model.
 The knowledge base **must** be re-ingested: embeddings written by the hash
 backend are not comparable with e5 vectors.
 

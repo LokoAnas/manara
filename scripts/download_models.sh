@@ -10,13 +10,17 @@ VOICES_DIR="${PIPER_VOICES_DIR:-./data/voices}"
 mkdir -p "$VOICES_DIR"
 
 echo "== 1/4  python packages for live mode (pulls PyTorch, ~2 GB)"
-brain/.venv/bin/python -m pip install -q -r brain/requirements-models.txt
+if command -v uv >/dev/null; then
+  uv pip install --python brain/.venv/bin/python -r brain/requirements-models.txt
+else
+  brain/.venv/bin/python -m pip install -q -r brain/requirements-models.txt
+fi
 
 echo "== 2/4  Lemonade models"
 echo "   verify the exact names first:  lemonade list"
 for model in \
-  "Gemma-4-E2B-it-GGUF" \
-  "Qwen3-4B-Hybrid" \
+  "Qwen3.5-9B-GGUF" \
+  "Qwen3.5-4B-GGUF" \
   "Whisper-Large-v3-Turbo"
 do
   echo "   lemonade pull $model"
@@ -43,12 +47,12 @@ do
 done
 
 echo "== 4/4  warm up the embedding model"
-EMBED_BACKEND=live brain/.venv/bin/python - <<'PY'
+PYTHONPATH=brain EMBED_BACKEND=live brain/.venv/bin/python - <<'PY'
 from app.ai import embed
 print("embedding dim:", embed.embed_query(["warmup"]).shape)
 PY
 
 echo
 echo "Done. Switch AI_MODE=live in .env, then:"
-echo "  brain/.venv/bin/python -m app.kb.ingest data/kb   # re-embed with the real model"
+echo "  PYTHONPATH=brain brain/.venv/bin/python -m app.kb.ingest data/kb   # re-embed with the real model"
 echo "  brain/.venv/bin/python scripts/check_env.py"

@@ -11,7 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(REPO_ROOT / ".env", REPO_ROOT / ".env.example"),
+        env_file=(REPO_ROOT / ".env.example", REPO_ROOT / ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -30,8 +30,8 @@ class Settings(BaseSettings):
     ai_mode: str = "mock"  # live | mock
     lemonade_base_url: str = "http://localhost:13305/api/v1"
     lemonade_api_key: str = "lemonade"
-    llm_model_performance: str = "Gemma-4-E2B-it-GGUF"
-    llm_model_saver: str = "Gemma-4-E2B-it-GGUF"
+    llm_model_performance: str = "Qwen3.5-9B-GGUF"
+    llm_model_saver: str = "Qwen3.5-4B-GGUF"
     stt_model: str = "Whisper-Large-v3-Turbo"
     embed_model: str = "intfloat/multilingual-e5-small"
     piper_voices_dir: str = "./data/voices"

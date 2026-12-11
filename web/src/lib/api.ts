@@ -26,7 +26,7 @@ function setOnline(value: boolean) {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     // Our own cache layer decides what is stale; the browser's heuristic
     // cache would otherwise hide that the Brain is gone.
