@@ -1,6 +1,6 @@
 # LEUCHTFEUER — Implementation Plan
 
-> Offline AI hub for a Berlin *Katastrophenschutz-Leuchtturm*. One laptop runs the AI, a Raspberry Pi provides the Wi-Fi and the website, and residents' phones need no internet and no app.
+> Offline AI hub for a Berlin *Katastrophenschutz-Leuchtturm*. One laptop runs the AI, serves the website and provides the Wi-Fi, and residents' phones need no internet and no app.
 >
 > Built for: LOCAL HACK — Copernicus Berlin × AMD, 11 Dec 2026 (hacking 12:00–17:00).
 
@@ -41,7 +41,7 @@ When done: list what you built, how to run it, and how to check every acceptance
 | WP8 | Module 7 — Battery mode | P2 | B |
 | WP9 | Module 8 — Node sync (USB file; QR stretch) | P2 | B |
 | WP10 | Citizen web app (phones) | P0 | C |
-| WP11 | Raspberry Pi network box + captive portal | P0 | D |
+| WP11 | Serving the phones from the laptop (Wi-Fi + web app) | P0 | D |
 | WP12 | Demo scenario, seed data, demo controller | P0 | D |
 | WP13 | QA, fallbacks, pitch kit | P0 | D |
 
@@ -49,7 +49,7 @@ When done: list what you built, how to run it, and how to check every acceptance
 
 ## 1. Product in one paragraph
 
-During a blackout, mobile networks die within about 30 minutes. People walk to the Leuchtturm (district emergency centre). There, a Raspberry Pi broadcasts the open Wi-Fi network **"LEUCHTFEUER-HILFE"**. Phones that join see the Leuchtfeuer website. Residents can:
+During a blackout, mobile networks die within about 30 minutes. People walk to the Leuchtturm (district emergency centre). There, the laptop broadcasts the open Wi-Fi network **"LEUCHTFEUER-HILFE"**. Phones that join see the Leuchtfeuer website. Residents can:
 - ask questions by voice or text in their own language,
 - report needs for themselves or neighbours,
 - sign up as helpers.
@@ -84,29 +84,29 @@ Scenario: **Sunday 4 January, 19:00, Leuchtturm Rathaus Zehlendorf, laptop on ba
 ### 3.1 Physical setup
 
 ```
-                 open Wi-Fi "LEUCHTFEUER-HILFE" (10.42.0.0/24)
- 📱 📱 📱  ─────────────────────────────────────────────▶  🍓 Raspberry Pi 4 (+ Alfa USB Wi-Fi)
- phones                                                     10.42.0.1
-                                                            - Wi-Fi access point (NetworkManager)
-                                                            - DNS catch-all → 10.42.0.1 (dnsmasq)
-                                                            - nginx: serves the web app (static)
-                                                              + captive-portal probes
-                                                              + reverse proxy /api /ws /media → laptop
-                                                              + degraded mode if laptop is down
-                                                                    │
-                                                  Ethernet cable    │  10.43.0.0/24
-                                                  (or Wi-Fi client, │  fallback: see WP11)
-                                                                    ▼
-                                                         💻 Laptop "Brain"  10.43.0.2
-                                                            - FastAPI backend  :8080
-                                                            - SQLite
-                                                            - Lemonade Server  (LLM, STT)  :13305*
-                                                            - Piper TTS (CPU, all languages)
-                                                            - multilingual embeddings (CPU)
+                 open Wi-Fi "LEUCHTFEUER-HILFE" (laptop hotspot)
+ 📱 📱 📱  ─────────────────────────────────────────────▶  💻 Laptop "Brain"
+ phones            phones open http://<laptop-ip>:8080        - Wi-Fi hotspot (macOS Internet
+                                                                Sharing / Windows mobile hotspot),
+                                                                mobile data and uplink OFF
+                                                              - FastAPI backend  :8080
+                                                                serves /api, /ws, /media **and**
+                                                                the built web app
+                                                              - SQLite
+                                                              - Lemonade Server  (LLM, STT)  :13305*
+                                                              - Piper TTS (CPU, all languages)
+                                                              - multilingual embeddings
 ```
 *\* Verify the Lemonade port with `lemonade status` or the docs. Recent docs say 13305; older versions used 8000. That's why the Brain uses 8080.*
 
-**Plan B, no Pi (if WP11 fails):** phone hotspot with mobile data OFF. The laptop and phones join it, and phones open `http://<laptop-ip>:8080`. The Brain also serves the built web app, so nothing else changes.
+One box, nothing to cable up: the Brain already serves the built web app, so a
+phone that joins the hotspot only needs the laptop's address. A phone hotspot
+with mobile data OFF works the same way if the laptop cannot open one — the
+laptop and the phones join it and the address is unchanged.
+
+> A Raspberry Pi as a separate access point with nginx and a captive portal was
+> the original design and is out of scope for the hackathon. The `pi/` folder
+> still holds that setup if it ever comes back.
 
 ### 3.2 Software components
 
@@ -114,14 +114,14 @@ Scenario: **Sunday 4 January, 19:00, Leuchtturm Rathaus Zehlendorf, laptop on ba
 |---|---|---|
 | **Brain API** | laptop | Python 3.11+, FastAPI, Uvicorn, SQLite (sqlite3 or SQLModel), Pydantic v2, httpx/openai SDK |
 | **AI layer** | laptop | Lemonade (OpenAI-compatible) for LLM + Whisper STT; `sentence-transformers` `intfloat/multilingual-e5-small` for embeddings (CPU); `piper-tts` for speech in all languages; `ffmpeg` for audio conversion |
-| **Web app** (citizen + staff) | built on laptop, served by Pi (and by Brain as fallback) | Vite + React + TypeScript + Tailwind. **Everything bundled, no CDNs, no Google fonts** (offline!) |
-| **Network box** | Pi | Raspberry Pi OS Bookworm, NetworkManager (AP, shared mode), dnsmasq (via NM), nginx |
+| **Web app** (citizen + staff) | built on the laptop, served by the Brain | Vite + React + TypeScript + Tailwind. **Everything bundled, no CDNs, no Google fonts** (offline!) |
+| **Network** | laptop | OS hotspot, open network, uplink off |
 | **Realtime** | laptop → browsers | WebSocket `/ws/staff`, `/ws/public` |
 
 ### 3.3 Data flow, Ask example
 
 ```
-phone ──POST /api/audio (webm/m4a)──▶ Pi nginx ──▶ Brain: ffmpeg → wav 16k → Lemonade Whisper → transcript
+phone ──POST /api/audio (webm/m4a)──▶ Brain: ffmpeg → wav 16k → Lemonade Whisper → transcript
 phone ──POST /api/ask {text, lang}──▶ Brain: embed(query) → top-k KB chunks + active notices
                                       → LLM (answer JSON with source ids) → validate → store question
                                       → background: canonicalize + embed + cluster (rumour radar)
@@ -155,7 +155,7 @@ NODE_ID=zehlendorf-rathaus
 NODE_NAME=Leuchtturm Rathaus Zehlendorf
 BRAIN_HOST=0.0.0.0
 BRAIN_PORT=8080
-PUBLIC_BASE_URL=http://10.42.0.1          # what phones see (Pi). Plan B: http://<laptop-ip>:8080
+PUBLIC_BASE_URL=http://<laptop-ip>:8080   # what phones see
 STAFF_PIN=4711
 DB_PATH=./data/leuchtfeuer.db
 MEDIA_DIR=./data/media
@@ -420,7 +420,6 @@ def current_llm_model() -> str                              # all LLM calls use 
            citizen/{LanguagePick,Home,Ask,ReportNeed,HelperSignup,HelperTasks,Notices,Info}.tsx
            staff/{Login,Overview,Needs,Helpers,Announce,Radar,Report,Sync,PowerWidget,Map}.tsx
            components/*
-    pi/         setup.sh  nginx/leuchtfeuer.conf  nm/leuchtfeuer-dnsmasq.conf  deploy_web.sh  README_PI.md
     data/
       kb/*.md   scenario/{notices.json,needs.json,helpers.json,questions_wave.json,streets.csv,import_steglitz.lfb}
       voices/   media/
@@ -776,111 +775,60 @@ def current_llm_model() -> str                              # all LLM calls use 
 **Requirements:**
 - **i18n:** all UI strings in `i18n/<lang>.json` (generate with the LLM during setup, then have a speaker check the demo screens). Arabic RTL with Tailwind `rtl:` variants. `de-LS` UI = German with simpler wording.
 - **Accessibility:** min font 18 px, buttons ≥ 56 px high, contrast AA, no gestures required.
-- **Voice recording (`recorder.ts`) — IMPORTANT:** browsers only allow the microphone (`getUserMedia`) on **secure origins** (HTTPS or localhost). Our site is `http://10.42.0.1`, so:
+- **Voice recording (`recorder.ts`) — IMPORTANT:** browsers only allow the microphone (`getUserMedia`) on **secure origins** (HTTPS or localhost). Our site is plain `http://` on a LAN address, so:
   1. If `window.isSecureContext` and `MediaRecorder` exist → record in the page (tap to start/stop, max 30 s). Upload webm or mp4.
   2. Else → `<input type="file" accept="audio/*" capture>` (Android opens the recorder app; iOS lets you pick or record a file).
   3. Else → hide the mic and show the text field only.
-  - **Demo phones:** on Android Chrome, enable `chrome://flags/#unsafely-treat-insecure-origin-as-secure` with `http://10.42.0.1` → in-page recording works. Test on each demo phone.
+  - **Demo phones:** on Android Chrome, enable `chrome://flags/#unsafely-treat-insecure-origin-as-secure` with the laptop's address → in-page recording works. Test on each demo phone.
 - **Offline-first:** after the first load the app works even if the Brain is down. A service worker caches the app shell and the last `/api/notices` response (vite-plugin-pwa or a small hand-written SW). Show a "Computer busy — your message is saved and will be sent" queue for needs/helpers (localStorage queue, retry every 10 s).
-- **No external requests.** Check the browser network tab: only `10.42.0.1`.
+- **No external requests.** Check the browser network tab: only the laptop's address.
 
 **Acceptance:**
-- An Android phone and an iPhone on the Pi Wi-Fi can complete all 3 flows.
+- An Android phone and an iPhone on the laptop's Wi-Fi can complete all 3 flows.
 - Switching to Arabic flips the layout correctly.
-- The first load is < 2 s on the Pi Wi-Fi.
+- The first load is < 2 s on that Wi-Fi.
 - Killing the Brain → the app still opens and shows cached notices; a submitted need is queued and sent when the Brain returns.
 
 ---
 
-## WP11 — Raspberry Pi network box + captive portal · P0 · owner D · ~60–90 min (time-box!)
+## WP11 — Serving the phones from the laptop · P0 · owner D · ~20 min
 
-**Goal:** the Pi creates the open Wi-Fi network, every phone that joins lands on Leuchtfeuer, and requests are forwarded to the laptop. If it isn't stable after 90 minutes → switch to Plan B (phone hotspot) and keep the Pi for the pitch story.
+**Goal:** a phone with no internet joins an open Wi-Fi network and reaches the
+full app, with nothing between it and the Brain.
 
-**Depends on:** nothing (static test page first; real app after WP10 builds).
+**Depends on:** WP0 (Brain runs), WP10 (web build to serve).
 
-**Files:** `pi/setup.sh`, `pi/nm/leuchtfeuer-dnsmasq.conf`, `pi/nginx/leuchtfeuer.conf`, `pi/deploy_web.sh`, `pi/README_PI.md`.
+**Files:** none beyond `brain/app/main.py` already mounting `web/dist`.
 
-**Steps** (Raspberry Pi OS Bookworm with NetworkManager):
+**Steps:**
+1. `cd web && npm run build` — the Brain serves `web/dist` at `/`, so the built
+   app and the API share one origin and one port. No CORS, no proxy, no second
+   web server.
+2. Open the laptop's hotspot (macOS *Internet Sharing* over Wi-Fi, or Windows
+   *Mobile hotspot*), network name **LEUCHTFEUER-HILFE**, open or with a
+   printed password. **Turn the uplink off** so nothing routes to the internet
+   — the demo must hold with the network cable pulled.
+   Fallback if the laptop cannot share Wi-Fi: a phone hotspot with mobile data
+   OFF, joined by the laptop and the other phones. Nothing else changes.
+3. Read the laptop's address on that interface (`ipconfig getifaddr en0` on
+   macOS, `ipconfig` on Windows) and set `PUBLIC_BASE_URL=http://<that
+   address>:8080` in `.env`, because QR codes and audio links are built from
+   it. Restart the Brain.
+4. `BRAIN_HOST=0.0.0.0` (already the default) so phones can reach it, and allow
+   incoming connections on port 8080 in the OS firewall when it asks.
+5. Print a table sign with the network name and a QR code to
+   `http://<laptop-ip>:8080`. Typing an IP is the one thing residents cannot be
+   asked to do.
 
-1. **Check the Alfa adapter supports AP mode:** `iw list | grep -A 10 "Supported interface modes"` → must list `* AP`. Identify the interface (`ip link`, usually `wlan1`). If the Alfa can't do AP → use the built-in `wlan0` (shorter range, fine for the demo).
-2. **Open access point** (no password, so anyone can join):
-   ```bash
-   sudo nmcli con add type wifi ifname wlan1 con-name lf-ap autoconnect yes ssid "LEUCHTFEUER-HILFE"
-   sudo nmcli con modify lf-ap 802-11-wireless.mode ap 802-11-wireless.band bg 802-11-wireless.channel 6 \
-        ipv4.method shared ipv4.addresses 10.42.0.1/24 ipv6.method disabled
-   sudo nmcli con up lf-ap
-   ```
-   Choose a channel the venue isn't flooding (`nmcli dev wifi list` to look).
-3. **DNS catch-all** (every domain resolves to the Pi → phones detect the "captive portal"). NetworkManager's shared mode reads extra dnsmasq config from `/etc/NetworkManager/dnsmasq-shared.d/`:
-   ```
-   # /etc/NetworkManager/dnsmasq-shared.d/leuchtfeuer.conf
-   address=/#/10.42.0.1
-   # optional fixed IP for the laptop if it joins by Wi-Fi instead of Ethernet:
-   # dhcp-host=AA:BB:CC:DD:EE:FF,10.42.0.50
-   ```
-   Then `sudo nmcli con down lf-ap && sudo nmcli con up lf-ap`.
-4. **Laptop link (preferred: Ethernet cable):**
-   - Pi: `sudo nmcli con add type ethernet ifname eth0 con-name lf-brain ipv4.method manual ipv4.addresses 10.43.0.1/24 ipv6.method disabled && sudo nmcli con up lf-brain`
-   - Laptop: wired adapter static IP `10.43.0.2/24`, **no gateway** (so the laptop keeps using venue Wi-Fi for anything else). Macs need a USB-C Ethernet adapter.
-   - Allow port 8080 in the laptop firewall (Windows Defender prompt → allow on private networks; macOS → allow incoming for Python).
-   - *Alternative without a cable:* the laptop joins `LEUCHTFEUER-HILFE` and gets `10.42.0.50` via `dhcp-host`; change the upstream in nginx.
-5. **nginx** (`sudo apt install nginx`), `/etc/nginx/sites-available/leuchtfeuer` → symlink to `sites-enabled`, remove `default`:
-   ```nginx
-   upstream brain { server 10.43.0.2:8080; }
-
-   server {
-     listen 80 default_server;
-     server_name _;
-     root /var/www/leuchtfeuer;            # built web app (web/dist)
-     client_max_body_size 25m;
-
-     # --- Captive-portal probes → send to our welcome page ---
-     location = /generate_204        { return 302 http://10.42.0.1/welcome; }   # Android
-     location = /gen_204             { return 302 http://10.42.0.1/welcome; }
-     location = /hotspot-detect.html { return 302 http://10.42.0.1/welcome; }   # Apple
-     location = /library/test/success.html { return 302 http://10.42.0.1/welcome; }
-     location = /connecttest.txt     { return 302 http://10.42.0.1/welcome; }   # Windows
-     location = /ncsi.txt            { return 302 http://10.42.0.1/welcome; }
-
-     # --- Brain ---
-     location /api/   { proxy_pass http://brain; proxy_read_timeout 120s;
-                        proxy_set_header Host $host; proxy_set_header X-Real-IP $remote_addr;
-                        error_page 502 503 504 = @degraded_api; }
-     location /media/ { proxy_pass http://brain; }
-     location /ws/    { proxy_pass http://brain; proxy_http_version 1.1;
-                        proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade";
-                        proxy_read_timeout 3600s; }
-
-     # --- Degraded mode: Brain down → last cached notices ---
-     location @degraded_api {
-       default_type application/json;
-       if ($uri = /api/notices) { rewrite ^ /cache/notices.json break; }
-       return 503 '{"error":"brain_offline","message":"Computer busy. Please ask the staff."}';
-     }
-
-     # --- SPA ---
-     location / { try_files $uri $uri/ /index.html; }
-   }
-   ```
-   > Note: in a named location the `rewrite ... break` + `root` serves `/var/www/leuchtfeuer/cache/notices.json`. If nginx complains, replace it with a separate `location = /api/notices` using `proxy_pass` + `error_page 502 = /cache/notices.json`.
-6. **Notices cache for degraded mode:** cron or systemd timer every 60 s: `curl -sf http://10.43.0.2:8080/api/notices?lang=de -o /var/www/leuchtfeuer/cache/notices.json.tmp && mv …`.
-7. **Welcome page `/welcome`** (part of the web app, WP10): big logo, one sentence in 8 languages ("You are connected to the emergency network of the Leuchtturm"), button **"Open Leuchtfeuer"** → `/`.
-   - **Captive-portal mini-browsers have limits** (on iOS the sign-in window may not keep localStorage and can't record audio). So the welcome page also says, in all languages: "For voice: tap *Done* / *Use without internet*, then open your browser at **10.42.0.1**".
-   - Also print a QR code to `http://10.42.0.1` on the table sign.
-8. **Deploy the web app:** `pi/deploy_web.sh` = `cd web && npm run build && rsync -av --delete dist/ pi@10.43.0.1:/var/www/leuchtfeuer/` (keep `cache/` with `--exclude cache`).
-9. **Power the Pi from a USB-C power bank** (5 V / 3 A capable) for the stage. Test 30 min on it beforehand.
-
-**Fallback levels** (stop at the first that works):
-- **L2:** the full captive portal opens automatically.
-- **L1:** no auto-popup, but any `http://` address opens Leuchtfeuer (DNS catch-all) + QR code.
-- **L0:** phone hotspot (mobile data off) + QR code to `http://<laptop-ip>:8080`.
+**Note:** no captive portal. Phones that join will not pop a sign-in window, so
+the sign and the QR code carry the whole "how do I get in" story. That is the
+trade for dropping the separate network box.
 
 **Acceptance:**
-- An Android phone joins → the sign-in prompt opens Leuchtfeuer.
-- An iPhone joins → the sheet opens the welcome page.
-- Both can then use Safari/Chrome at `10.42.0.1`.
-- Stopping the Brain → the app still opens and shows cached notices.
-- Works for 30 min on the power bank.
+- An Android phone and an iPhone join the network and open the app from the QR
+  code.
+- With the laptop's internet unplugged, every flow still works.
+- `/api/health` answers from a phone browser.
 
 ---
 
@@ -926,7 +874,7 @@ def current_llm_model() -> str                              # all LLM calls use 
    1. "3 January, 06:12" — 100,000 people, mobile network dead within 30 min (expert commission report, June 2026)
    2. What failed: German-only loudspeakers, the generator rumour, vulnerable people unreachable, volunteers unused
    3. **Live demo** (§2)
-   4. Architecture: phones → Pi (Kiezbox-style) → laptop brain; Lemonade, Whisper, Gemma, NPU, Piper. "0 bytes to the cloud"
+   4. Architecture: phones → laptop brain over its own Wi-Fi; Lemonade, Whisper, Gemma, NPU, Piper. "0 bytes to the cloud"
    5. Measured numbers: answer latency, languages, battery runtime (measured!)
    6. Next: Kiezbox mesh, one node per Leuchtturm, district sync
 6. **Judge Q&A prep:**
@@ -939,14 +887,14 @@ def current_llm_model() -> str                              # all LLM calls use 
 
 ## 6. Timeline for today (Fri 11 Dec)
 
-> **Check the rules at check-in:** most hackathons allow installing tools and downloading models before the start, but **code must be written during the hacking session.** Ask the organisers whether the Pi network setup counts as preparation.
+> **Check the rules at check-in:** most hackathons allow installing tools and downloading models before the start, but **code must be written during the hacking session.** Ask the organisers whether setting up the hotspot counts as preparation.
 
-| Time | Everyone / A (brain+AI) | B (modules) | C (web) | D (Pi + demo) |
+| Time | Everyone / A (brain+AI) | B (modules) | C (web) | D (network + demo) |
 |---|---|---|---|---|
-| 10:00–12:00 (check-in, workshop) | Install Lemonade, `lemonade pull` models, Piper voices, embedding model, ffmpeg, Node 20, Python 3.11 — **on venue Wi-Fi early, before it gets crowded** | same | same | Flash/boot the Pi, check `iw list` for AP mode, install nginx |
-| 12:00–12:45 | **WP0** | read §4, stub `streets.csv` | Vite scaffold, routing, i18n skeleton, API client against mock | **WP11** L1 with a static test page |
-| 12:45–14:30 | **WP1 → WP2** | **WP3 → WP5** | **WP10** flows (Ask, Need, Helper) | **WP12** data + controller; WP11 L2 |
-| 14:30–15:30 | **WP6** | **WP4**, WP8 (simulate) | **WP7** dashboard | Deploy web to Pi, phone tests (Android + iPhone) |
+| 10:00–12:00 (check-in, workshop) | Install Lemonade, `lemonade pull` models, Piper voices, embedding model, ffmpeg, Node 20, Python 3.11 — **on venue Wi-Fi early, before it gets crowded** | same | same | Open the laptop hotspot, note its address, test a phone against a static page |
+| 12:00–12:45 | **WP0** | read §4, stub `streets.csv` | Vite scaffold, routing, i18n skeleton, API client against mock | **WP11** hotspot + a phone reaching the Brain |
+| 12:45–14:30 | **WP1 → WP2** | **WP3 → WP5** | **WP10** flows (Ask, Need, Helper) | **WP12** data + controller; phone tests |
+| 14:30–15:30 | **WP6** | **WP4**, WP8 (simulate) | **WP7** dashboard | `npm run build`, phone tests (Android + iPhone) |
 | 15:30–16:00 | Integration + smoke test | WP9 (USB only) | Polish: RTL, big buttons | Full demo run #1 |
 | **16:00** | **FEATURE FREEZE** | | | |
 | 16:00–17:00 | Bug fixes only | Measure battery (WP8) | Slides | Backup video, demo runs #2–3, rehearse pitch |
@@ -965,8 +913,8 @@ def current_llm_model() -> str                              # all LLM calls use 
 | Translation quality (ar/uk) | Number guard, back-translation check, a native speaker checks the demo sentences |
 | LLM too slow with many phones | Semaphore, short prompts, max_tokens limits, saver model, demo with 3 phones |
 | Microphone blocked on http | recorder.ts fallbacks + Chrome flag on demo phones |
-| Captive portal quirks | Fallback levels L2 → L1 → L0, QR code always available |
-| Pi fails on stage | Plan B hotspot pre-configured; Brain serves the web app itself |
+| Residents cannot type an IP | Printed QR code on every table sign, plus staff phones with the page already open |
+| The laptop cannot share Wi-Fi on stage | Phone hotspot with mobile data off, pre-configured and tested; the address is the only thing that changes |
 | Model names differ from this plan | Everything in `.env`; `check_env.py` lists the real names |
 | Someone says "it exists" | Rehearsed answer (WP13) |
 
@@ -1137,7 +1085,7 @@ Each voice = `.onnx` + `.onnx.json` in `data/voices/`. Newer piper-tts versions 
 ## Appendix E — Definition of done (whole system)
 
 - [ ] The §2 demo script runs end-to-end 3× in a row from `reset + seed`
-- [ ] Works with internet unplugged on the laptop and Pi (test it!)
+- [ ] Works with the laptop's internet unplugged (test it!)
 - [ ] Every answer shows a source, or the "ask staff" fallback
 - [ ] No external network requests from the web app (checked in devtools)
 - [ ] `AI_MODE=mock` run looks complete
