@@ -188,7 +188,7 @@ async def check_rumor(cluster_id: int) -> dict | None:
     if not cluster:
         return None
 
-    sources = retrieve(cluster["label_de"])
+    sources = retrieve(cluster["label_de"], include_incidents=False)
     try:
         check = await llm.run_prompt(
             "claim_check",

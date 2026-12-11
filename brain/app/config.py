@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     embed_backend: str = "auto"  # auto | hash | live
     kb_min_score_hash: float = 0.12
     kb_min_score_live: float = 0.78
+    incident_min_score_hash: float = 0.3
+    incident_min_score_live: float = 0.8
     cluster_join_hash: float = 0.55
     cluster_join_live: float = 0.82
 
@@ -78,6 +80,15 @@ class Settings(BaseSettings):
             self.kb_min_score_hash
             if self.embed_backend_resolved == "hash"
             else self.kb_min_score_live
+        )
+
+    @property
+    def incident_min_score(self) -> float:
+        """Simulated incidents need a closer match than KB text."""
+        return (
+            self.incident_min_score_hash
+            if self.embed_backend_resolved == "hash"
+            else self.incident_min_score_live
         )
 
     @property

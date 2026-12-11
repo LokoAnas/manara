@@ -1,0 +1,113 @@
+{
+  "doc_id": "en_help_shelters_info",
+  "title": "Local help, shelters and official information",
+  "lang": "en",
+  "reliability": "verified_guidance",
+  "note": "General information about how help is organised in Berlin. Locations and opening times during a real event are announced by the districts.",
+  "entries": [
+    {
+      "id": "leuchtturm-what",
+      "title": "What a Katastrophenschutz-Leuchtturm is",
+      "text": "A Katastrophenschutz-Leuchtturm is an emergency contact point for residents, for example during a long power outage. There you get information about the current situation and you can make emergency calls. The Leuchttürme are not open all the time: the Berlin districts open them during an emergency and announce it. Districts can also set up mobile Leuchttürme and information points, for example in schools or neighbourhood centres.",
+      "keywords": [
+        "leuchtturm",
+        "lighthouse",
+        "contact point",
+        "where to go",
+        "help point",
+        "information point"
+      ],
+      "source": {
+        "name": "Berlin.de – Standorte der Katastrophenschutz-Leuchttürme",
+        "url": "https://www.berlin.de/bevoelkerungsschutz/warnung-und-information/katastrophenschutz-leuchttuerme/"
+      }
+    },
+    {
+      "id": "leuchtturm-find",
+      "title": "Finding your nearest Leuchtturm",
+      "text": "Berlin publishes the locations of the Katastrophenschutz-Leuchttürme on berlin.de. You can search by district, postcode or street. Leuchttürme in Germany are marked with a common logo. Look up your nearest one now, before an emergency, and remember the way on foot.",
+      "keywords": [
+        "nearest",
+        "location",
+        "find",
+        "address",
+        "map",
+        "district"
+      ],
+      "source": {
+        "name": "Berlin.de – Standorte der Katastrophenschutz-Leuchttürme",
+        "url": "https://www.berlin.de/bevoelkerungsschutz/warnung-und-information/katastrophenschutz-leuchttuerme/"
+      }
+    },
+    {
+      "id": "help-report-need",
+      "title": "Getting help for yourself or a neighbour",
+      "text": "If you or a neighbour need help, report it at the Leuchtturm or in this app under 'Report a need'. This includes people who rely on medical devices, people who cannot leave their flat, older people living alone and families with small children. Give the address, floor and what is needed. In a life-threatening situation call 112 or tell the staff immediately.",
+      "keywords": [
+        "help",
+        "neighbour",
+        "elderly",
+        "report",
+        "need",
+        "assistance",
+        "alone"
+      ],
+      "source": {
+        "name": "Berlin.de – Standorte der Katastrophenschutz-Leuchttürme",
+        "url": "https://www.berlin.de/bevoelkerungsschutz/warnung-und-information/katastrophenschutz-leuchttuerme/"
+      }
+    },
+    {
+      "id": "help-volunteer",
+      "title": "Volunteering to help",
+      "text": "Civil protection in Berlin relies heavily on volunteers, for example in the aid organisations, the volunteer fire brigades and the THW. During an outage you can offer help at the Leuchtturm or in this app under 'Offer help'. Tell the staff your skills, such as first aid, nursing, driving or languages. Only take on tasks the staff give you and do not put yourself in danger.",
+      "keywords": [
+        "volunteer",
+        "offer help",
+        "helper",
+        "ehrenamt",
+        "skills",
+        "support"
+      ],
+      "source": {
+        "name": "Berlin.de – Ehrenamt im Katastrophenschutz",
+        "url": "https://www.berlin.de/katastrophenschutz/ehrenamt/"
+      }
+    },
+    {
+      "id": "info-official-sources",
+      "title": "Where to get reliable information",
+      "text": "Trust official sources: the notices at the Leuchtturm, radio announcements and the warning app NINA when the network works. When the mobile network and internet fail, warning apps fail too, but a battery or car radio still works. Do not pass on rumours. If you hear something worrying, ask the staff at the Leuchtturm.",
+      "keywords": [
+        "rumour",
+        "news",
+        "nina",
+        "warning",
+        "official",
+        "true",
+        "trust"
+      ],
+      "source": {
+        "name": "BBK – In der Krise informiert sein",
+        "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/In-der-Krise-informiert-sein/in-der-krise-informiert-sein_node.html"
+      }
+    },
+    {
+      "id": "shelter-warm-room",
+      "title": "Warm rooms and emergency shelters",
+      "text": "If your home becomes too cold or unsafe, ask at the Leuchtturm where the nearest warm room or emergency shelter is. Locations depend on the situation and are announced by the district. Take an emergency bag: warm clothes, rain protection, sturdy shoes, a change of clothes, important documents and your personal medicines. Tell a neighbour or relative where you are going.",
+      "keywords": [
+        "shelter",
+        "warm room",
+        "sleep",
+        "too cold",
+        "leave home",
+        "emergency accommodation"
+      ],
+      "source": {
+        "name": "BBK – Ratgeber für Notfallvorsorge und richtiges Handeln in Notsituationen (Notgepäck)",
+        "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Ratgeber-Checkliste/ratgeber-checkliste_node.html"
+      }
+    }
+  ]
+}

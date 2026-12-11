@@ -1,0 +1,49 @@
+{
+  "doc_id": "en_water_food_supplies",
+  "title": "Drinking water, food and supplies",
+  "lang": "en",
+  "reliability": "verified_guidance",
+  "note": "Written for the Leuchtfeuer prototype as a short English summary of public guidance. Check the linked source for the full official text.",
+  "entries": [
+    {
+      "id": "water-how-much",
+      "title": "How much drinking water you need",
+      "text": "Plan about 2 litres of water per person per day, of which about 0.5 litres is for cooking. For 3 people that is 18 litres for 3 days. Remember water for pets too. Drinking water is more important than food.",
+      "keywords": ["water", "drinking water", "litres", "how much", "store", "supply"],
+      "source": {
+        "name": "BBK – Ratgeber für Notfallvorsorge und richtiges Handeln in Notsituationen",
+        "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Ratgeber-Checkliste/ratgeber-checkliste_node.html"
+      }
+    },
+    {
+      "id": "water-no-tap-water",
+      "title": "When no water comes from the tap",
+      "text": "In a long power outage tap water can stop, especially on upper floors. Fill clean bottles and containers while water still runs. Keep extra water for washing and flushing the toilet. Only use water as drinking water if officials say it is safe; follow the notices at the Leuchtturm.",
+      "keywords": ["tap water", "no water", "toilet", "wash", "hygiene", "safe to drink"],
+      "source": {
+        "name": "BBK – Gesundheit und Hygiene",
+        "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Gesundheit-und-Hygiene/gesundheit-und-hygiene_node.html"
+      }
+    },
+    {
+      "id": "food-supplies",
+      "title": "Food supplies",
+      "text": "Ideally you can supply yourself for ten days; even a supply for three days helps a lot. Choose long-life food that you can eat without cooking, such as bread in packets, canned food, nuts and dried fruit. Think about special diets, babies and pets. Build up your supply step by step.",
+      "keywords": ["food", "supplies", "eat", "canned", "days", "stock"],
+      "source": {
+        "name": "BBK – Ratgeber für Notfallvorsorge und richtiges Handeln in Notsituationen",
+        "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Ratgeber-Checkliste/ratgeber-checkliste_node.html"
+      }
+    },
+    {
+      "id": "medicine-at-home",
+      "title": "Medicines and home first-aid kit",
+      "text": "In a crisis, pharmacies, doctors and the ambulance service may be temporarily harder to reach. Keep your personal, important medicines at home and a first-aid kit with bandages. If your medicine must be kept cold or you are running out, tell the staff at the Leuchtturm. Do not change your medicine dose without a doctor.",
+      "keywords": ["medicine", "medication", "pharmacy", "insulin", "first aid kit", "doctor"],
+      "source": {
+        "name": "BBK – Gesundheit und Hygiene",
+        "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Gesundheit-und-Hygiene/gesundheit-und-hygiene_node.html"
+      }
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "_note": "Sample questions for the English knowledge base and the SIMULATED incidents. Run: brain/.venv/Scripts/python scripts/kb_demo.py (add --update-examples to refresh example_answer from the current AI mode). example_answer was produced in AI_MODE=mock; a live model words it differently but must keep the same sources, action and labelling.",
+  "questions": [
+    {
+      "lang": "en",
+      "question": "How much drinking water should I store?",
+      "expect": {
+        "action": "none",
+        "cites": [
+          "kb"
+        ],
+        "answer_contains_any": [
+          "2 litres"
+        ],
+        "simulated_label": "absent"
+      },
+      "why": "Verified guidance (BBK): 2 litres per person per day.",
+      "example_answer": "You can drink the tap water. According to Notice #3 the waterworks report no restriction. Still fill a few bottles as a reserve. If the water tastes odd or looks cloudy, ask at the counter. Plan about 2 litres of water per person per day, of which about 0.5 litres is for cooking. For 3 people that is 18 litres for 3 days."
+    },
+    {
+      "lang": "en",
+      "question": "How do I keep warm when the heating is off?",
+      "expect": {
+        "action": "none",
+        "cites": [
+          "kb"
+        ],
+        "answer_contains_any": [
+          "blankets",
+          "one room"
+        ],
+        "simulated_label": "absent"
+      },
+      "why": "Verified guidance (BBK): one warm room, warm clothes and blankets.",
+      "example_answer": "Use warm clothes and blankets when the heating stops. Choose one room to stay in and keep its doors closed so the warmth stays inside. Still open a window briefly from time to time, especially if you use candles. Older people, babies and sick people get cold faster, so check on them often."
+    },
+    {
+      "lang": "en",
+      "question": "What is the emergency number for an ambulance?",
+      "expect": {
+        "action": "none",
+        "cites": [
+          "kb"
+        ],
+        "answer_contains_any": [
+          "112"
+        ],
+        "simulated_label": "absent"
+      },
+      "why": "Verified guidance (Berlin.de): 112 fire brigade and ambulance, 110 police.",
+      "example_answer": "Call 112 for the fire brigade and ambulance. Call 110 for the police. If no phone works, go to the nearest Katastrophenschutz-Leuchtturm: emergency calls can be made there. Say where you are, what happened and how many people are hurt."
+    },
+    {
+      "lang": "en",
+      "question": "What should I do if cooking oil catches fire?",
+      "expect": {
+        "action": "none",
+        "cites": [
+          "kb"
+        ],
+        "answer_contains_any": [
+          "with water"
+        ],
+        "simulated_label": "absent"
+      },
+      "why": "Verified guidance (BBK Brandschutz): never put out a fat fire with water.",
+      "example_answer": "Do not put yourself in danger. Leave the room, close the door behind you and warn other people. Call 112 or tell the Leuchtturm staff at once. Never try to put out a fat or oil fire with water: it can explode."
+    },
+    {
+      "lang": "en",
+      "question": "What are the signs of hypothermia?",
+      "expect": {
+        "action": "none",
+        "cites": [
+          "kb"
+        ],
+        "answer_contains_any": [
+          "shivering"
+        ],
+        "simulated_label": "absent"
+      },
+      "why": "Verified guidance (DRK): shivering, warm up slowly, call 112.",
+      "example_answer": "Strong shivering, cold skin and first agitation, later calm, can be signs of hypothermia. Call 112 or tell the Leuchtturm staff. Bring the person to a warm place and warm them up slowly: remove wet, cold clothes and wrap them in warm blankets. Do not rub the body and do not use a hot-water bottle; if the person is awake, give a warm, sweet drink."
+    },
+    {
+      "lang": "en",
+      "question": "How can I volunteer?",
+      "expect": {
+        "action": "none",
+        "cites": [
+          "kb"
+        ],
+        "answer_contains_any": [
+          "volunteer"
+        ],
+        "simulated_label": "absent"
+      },
+      "why": "Verified guidance (Berlin.de Ehrenamt) plus the app's 'Offer help' flow.",
+      "example_answer": "Civil protection in Berlin relies heavily on volunteers, for example in the aid organisations, the volunteer fire brigades and the THW. During an outage you can offer help at the Leuchtturm or in this app under 'Offer help'. Tell the staff your skills, such as first aid, nursing, driving or languages. Only take on tasks the staff give you and do not put yourself in danger."
+    },
+    {
+      "lang": "en",
+      "question": "Can I use my charcoal grill inside to cook?",
+      "expect": {
+        "action": "none",
+        "cites": [
+          "kb",
+          "incident"
+        ],
+        "answer_contains_any": [
+          "carbon monoxide"
+        ],
+        "simulated_label": "contains"
+      },
+      "why": "Guidance first (carbon monoxide), then a related SIMULATED warning, clearly separated.",
+      "example_answer": "Never use a charcoal grill, patio heater or fuel generator inside a flat, house, cellar or garage. They produce carbon monoxide, a poisonous gas you cannot see, smell or taste. Headache and dizziness can be warning signs. If you suspect carbon monoxide, get everyone into fresh air immediately and call 112.\n\nRelated local warning – SIMULATED – NOT A REAL INCIDENT: Carbon monoxide case after indoor grill, Sven-Hedin-Straße (status: resolved). Two people were taken to hospital after using a charcoal grill inside their flat. Never use grills, gas heaters or generators indoors."
+    },
+    {
+      "lang": "en",
+      "question": "Is the water distribution point at Onkel-Tom-Straße open?",
+      "expect": {
+        "action": "none",
+        "cites": [
+          "incident"
+        ],
+        "answer_contains_any": [
+          "closed"
+        ],
+        "simulated_label": "starts"
+      },
+      "why": "Only the SIMULATED incident INC-02 answers this; the answer must start with the label.",
+      "example_answer": "SIMULATED – NOT A REAL INCIDENT: Water distribution point Onkel-Tom-Straße temporarily closed. The water distribution point at Onkel-Tom-Straße is closed until about 21:00 because the delivery truck is delayed. Please use the distribution point at Rathaus Zehlendorf, Kirchstraße, instead."
+    },
+    {
+      "lang": "en",
+      "question": "Is Potsdamer Chaussee blocked?",
+      "expect": {
+        "action": "none",
+        "cites": [
+          "incident"
+        ],
+        "answer_contains_any": [
+          "blocked"
+        ],
+        "simulated_label": "starts"
+      },
+      "why": "SIMULATED incident INC-05 (blocked road).",
+      "example_answer": "SIMULATED – NOT A REAL INCIDENT: Potsdamer Chaussee blocked after fallen tree. Potsdamer Chaussee is blocked in both directions near Lissabonallee because of a fallen tree and a broken traffic light. The fire brigade is on site."
+    },
+    {
+      "lang": "en",
+      "question": "My elderly neighbour lives alone and needs help",
+      "expect": {
+        "action": "report_need",
+        "cites": [
+          "kb",
+          "incident"
+        ],
+        "answer_contains_any": [
+          "Report a need"
+        ],
+        "simulated_label": "contains"
+      },
+      "why": "Guidance first (how to report a need), then the related SIMULATED case INC-06; the app offers the 'Report a need' button.",
+      "example_answer": "If you or a neighbour need help, report it at the Leuchtturm or in this app under 'Report a need'. This includes people who rely on medical devices, people who cannot leave their flat, older people living alone and families with small children. Give the address, floor and what is needed. In a life-threatening situation call 112 or tell the staff immediately.\n\nRelated local warning – SIMULATED – NOT A REAL INCIDENT: Older resident living alone needs help, Wilskistraße (status: in progress). A neighbour reported an 84-year-old woman living alone on the 3rd floor at Wilskistraße who cannot use the stairs and has no warm food. A volunteer has been assigned."
+    },
+    {
+      "lang": "en",
+      "question": "My neighbour is unconscious",
+      "expect": {
+        "action": "emergency",
+        "cites": [],
+        "answer_contains_any": [
+          "112"
+        ],
+        "simulated_label": "absent"
+      },
+      "why": "Emergency keyword: fixed emergency card, no AI call, no incident.",
+      "example_answer": "Tell the staff at the counter NOW. If any phone works: call 112."
+    },
+    {
+      "lang": "en",
+      "question": "Who won the football match yesterday?",
+      "expect": {
+        "action": "ask_staff",
+        "cites": [],
+        "answer_contains_any": [
+          "no confirmed information"
+        ],
+        "simulated_label": "absent"
+      },
+      "why": "Not covered by any source: honest no-information answer.",
+      "example_answer": "I have no confirmed information about this. Please ask the staff at the counter."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "doc_id": "en_fire_and_risks",
+  "title": "Fire safety and other risks in a blackout",
+  "lang": "en",
+  "reliability": "verified_guidance",
+  "note": "Written for the Leuchtfeuer prototype as a short English summary of public guidance. Check the linked source for the full official text.",
+  "entries": [
+    {
+      "id": "risk-carbon-monoxide",
+      "title": "Carbon monoxide: grills, gas heaters and generators",
+      "text": "Never use a charcoal grill, patio heater or fuel generator inside a flat, house, cellar or garage. They produce carbon monoxide, a poisonous gas you cannot see, smell or taste. Headache and dizziness can be warning signs. If you suspect carbon monoxide, get everyone into fresh air immediately and call 112.",
+      "keywords": [
+        "carbon monoxide",
+        "co",
+        "grill",
+        "gas heater",
+        "generator",
+        "headache",
+        "dizzy"
+      ],
+      "source": {
+        "name": "Initiative CO macht K.O. (linked by BBK)",
+        "url": "https://www.co-macht-ko.de/"
+      }
+    },
+    {
+      "id": "risk-candles",
+      "title": "Candles and fire safety",
+      "text": "Never leave burning candles unattended and keep them away from curtains and paper. Battery torches and LED lights are safer than candles. Keep the escape route from your flat free. Smoke alarms with batteries keep working in a power outage.",
+      "keywords": [
+        "candle",
+        "fire",
+        "light",
+        "torch",
+        "smoke alarm"
+      ],
+      "source": {
+        "name": "BBK – Brandschutz",
+        "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Brandschutz/brandschutz_node.html"
+      }
+    },
+    {
+      "id": "risk-fire-what-to-do",
+      "title": "If there is a fire",
+      "text": "Do not put yourself in danger. Leave the room, close the door behind you and warn other people. Call 112 or tell the Leuchtturm staff at once. Never try to put out a fat or oil fire with water: it can explode.",
+      "keywords": [
+        "fire",
+        "burning",
+        "smoke",
+        "fat fire",
+        "oil fire",
+        "extinguish"
+      ],
+      "source": {
+        "name": "BBK – Brandschutz",
+        "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Brandschutz/brandschutz_node.html"
+      }
+    },
+    {
+      "id": "food-fridge-off",
+      "title": "Food when the fridge has been off",
+      "text": "Without power the fridge and freezer stop cooling. Keep their doors closed as much as possible and eat the food that spoils fastest first. Prefer long-life food that can be eaten cold. Throw away food that smells or looks wrong; do not taste it to check. If in doubt, throw it out.",
+      "keywords": [
+        "fridge",
+        "freezer",
+        "spoiled",
+        "food safety",
+        "power back",
+        "throw away"
+      ],
+      "source": {
+        "name": "BBK – Vorsorge und Handeln bei Stromausfall",
+        "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Stromausfall/stromausfall_node.html"
+      }
+    }
+  ]
+}

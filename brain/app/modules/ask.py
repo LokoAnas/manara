@@ -11,6 +11,7 @@ from ..ai import llm
 from ..ai.keywords import is_emergency
 from ..ai.llm import AIError
 from ..ai.tts import speak
+from ..kb.incidents import SIMULATED_LABEL
 from ..kb.retrieve import Source, numbered, retrieve
 from ..events import publish
 from ..util import iso
@@ -71,6 +72,14 @@ def store_question(
     )
 
 
+def label_simulated(answer: str, used_ids: list[str]) -> str:
+    """Deterministic guard: an answer built on a simulated incident always
+    starts with the SIMULATED label, whatever the model wrote."""
+    if any(sid.startswith("incident:") for sid in used_ids) and SIMULATED_LABEL not in answer:
+        return f"{SIMULATED_LABEL}: {answer}"
+    return answer
+
+
 async def answer_question(text_in: str, lang: str = "de", *, is_simulated: int = 0) -> dict:
     text_in = (text_in or "").strip()
     if not text_in:
@@ -103,6 +112,8 @@ async def answer_question(text_in: str, lang: str = "de", *, is_simulated: int =
                 "lang": lang, "lang_name": LANG_NAMES.get(lang, lang),
                 "sources_numbered": numbered(sources), "question": text_in,
                 "available_source_ids": ids,
+                "sources": [s.as_dict() for s in sources],
+                "simulated_label": SIMULATED_LABEL,
             },
             AskOut,
         )
@@ -117,6 +128,7 @@ async def answer_question(text_in: str, lang: str = "de", *, is_simulated: int =
         answer, used, confidence, action = text(NO_INFO, lang), [], 0.0, "ask_staff"
     else:
         answer, confidence, action = out.answer.strip(), out.confidence, out.suggest_action
+        answer = label_simulated(answer, used)
 
     # 5. store + notify
     qid = store_question(

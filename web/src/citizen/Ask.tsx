@@ -138,14 +138,27 @@ export function Ask() {
                 <p className="whitespace-pre-line text-xl leading-snug">{result.answer}</p>
                 {result.sources.length > 0 ? (
                   <ul className="mt-3 flex flex-wrap gap-2">
-                    {result.sources.map((s) => (
-                      <li
-                        key={s.id}
-                        className="rounded-[var(--radius-chip)] border-2 border-ink px-2 py-1 text-base font-bold"
-                      >
-                        {t("ask.sources")}: {s.title}
-                      </li>
-                    ))}
+                    {result.sources.map((s) =>
+                      s.type === "incident" ? (
+                        // fictional demo incident: the title carries the SIMULATED label
+                        <li
+                          key={s.id}
+                          className="rounded-[var(--radius-chip)] border-2 border-dashed border-alarm px-2 py-1 text-base font-bold text-alarm"
+                        >
+                          ⚠ {s.title}
+                        </li>
+                      ) : (
+                        <li
+                          key={s.id}
+                          className="rounded-[var(--radius-chip)] border-2 border-ink px-2 py-1 text-base font-bold"
+                        >
+                          {t("ask.sources")}: {s.title}
+                          {s.source_name ? (
+                            <span className="block text-sm font-normal">{s.source_name}</span>
+                          ) : null}
+                        </li>
+                      ),
+                    )}
                   </ul>
                 ) : null}
                 <div className="mt-3">
