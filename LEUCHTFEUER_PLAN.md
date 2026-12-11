@@ -132,15 +132,17 @@ staff dashboard ◀── WS event question.created / cluster.updated / rumor.de
 
 ### 3.4 Model plan (verify names on the day with `lemonade list`)
 
-| Role | Default (any laptop) | AMD Ryzen AI 300 (NPU) | Notes |
+| Role | Planned | **As built on the venue laptop** | Notes |
 |---|---|---|---|
-| LLM "performance" | `Gemma-4-E2B-it-GGUF` (listed in AMD's Lemonade getting-started guide) | same, or a bigger Gemma/Qwen GGUF | multilingual quality matters most |
-| LLM "saver" (battery) | smaller GGUF (e.g. Qwen3 1.7B/0.6B GGUF) | `Qwen3-4B-Hybrid` (NPU + iGPU) | switched by WP8 |
-| STT | Lemonade Whisper model (e.g. `Whisper-Large-v3-Turbo` — **verify name**) | Whisper NPU backend if listed | multilingual |
-| Embeddings | `intfloat/multilingual-e5-small` via sentence-transformers (CPU) | same | cross-lingual retrieval + clustering; needs `query: ` / `passage: ` prefixes |
-| TTS | Piper voices (see Appendix C) | same | Kokoro doesn't cover our languages |
+| LLM "performance" | `Gemma-4-E2B-it-GGUF` (listed in AMD's Lemonade getting-started guide) | `Gemma-4-E2B-it-GGUF` | multilingual quality matters most |
+| LLM "saver" (battery) | smaller GGUF (e.g. Qwen3 1.7B/0.6B GGUF) | `Qwen3-1.7B-GGUF` | switched by WP8 |
+| STT | Lemonade Whisper model (e.g. `Whisper-Large-v3-Turbo` — **verify name**) | `Whisper-Large-v3-Turbo` | multilingual |
+| Embeddings | `intfloat/multilingual-e5-small` via sentence-transformers (CPU) | `Qwen3-Embedding-0.6B-GGUF` over Lemonade's `/v1/embeddings`, 1024 dims | see Appendix F.2: nothing to install on the brain machine |
+| TTS | Piper voices (see Appendix C) | Piper, voices not downloaded yet — falls back to the demo chime | Kokoro doesn't cover our languages |
 
-**All models and voices must be downloaded while online, before the demo.**
+`Qwen3.5-4B-GGUF` is also on the laptop and is a drop-in for the performance
+slot. **All models and voices must be downloaded while online, before the
+demo.**
 
 ---
 
@@ -1142,3 +1144,122 @@ Each voice = `.onnx` + `.onnx.json` in `data/voices/`. Newer piper-tts versions 
 - [ ] Simulated data and simulated battery are labelled as simulated
 - [ ] Backup video recorded
 - [ ] Pitch rehearsed twice under 3 minutes
+
+---
+
+## Appendix F — As built: what changed after the plan
+
+Everything below landed after WP0–WP13 and is live on `main`. The contracts in
+§4 still hold; these are additions, not rewrites.
+
+### F.1 The AI runs on a second machine
+
+The plan assumed one laptop. In practice the brain runs on a MacBook and the
+models run on the AMD laptop at `192.168.51.233:13305`, reached over the venue
+Wi-Fi. Consequences worth knowing:
+
+- Lemonade only listens on the LAN after
+  `lemonade-server config set host=0.0.0.0 max_loaded_models=2 auto_evict=true`.
+  `max_loaded_models` counts **per model type**, so an LLM, Whisper and the
+  embedding model do not evict one another.
+- The link is ~120 ms RTT with 150 ms spikes and gets worse as the room fills,
+  so `LLM_TIMEOUT_S=90`.
+- `LEMONADE_API_KEY` is the venue key, not the `lemonade` placeholder.
+
+### F.2 Embeddings moved onto the server (`EMBED_BACKEND=server`)
+
+`embed.py` gained a third backend next to `hash` and `live`. It POSTs to
+Lemonade's `/v1/embeddings` with `Qwen3-Embedding-0.6B-GGUF`, which keeps
+`sentence-transformers` and its ~2 GB of PyTorch off the brain machine. `auto`
+now resolves to `hash` in mock mode and `server` otherwise.
+
+- Qwen3-Embedding is instruction-tuned: queries carry an `Instruct: …\nQuery: `
+  prefix, passages go in bare. e5's `query: ` / `passage: ` prefixes belong to
+  the `live` backend only.
+- Lemonade decides from a model's **labels** whether to start llama-server in
+  embedding mode. A model labelled `chat` answers 501, and `--embeddings` is a
+  reserved argument: putting it in `llamacpp.args` is rejected and blocks every
+  llamacpp load, chat included.
+- Scores live on a different scale than e5, so every threshold is per backend:
+  `KB_MIN_SCORE_SERVER=0.33`, `INCIDENT_MIN_SCORE_SERVER=0.42`,
+  `CLUSTER_JOIN_SERVER=0.60`. Measured against `data/kb`: off-topic questions
+  peak at 0.32, real hits start at 0.35, and the same question in German,
+  English and Arabic scores 0.64–0.83 against itself.
+- Vector width changes with the backend (256 hash / 1024 server), so the KB
+  **must** be re-ingested after any switch.
+
+### F.3 Reasoning models need their thinking turned off
+
+Gemma-4 and Qwen3.5 otherwise spend the whole token budget on hidden thinking
+and return `finish_reason: "length"` with `content: ""`, which fails every JSON
+parse. `llm.py` sends `reasoning_effort: "none"` **and**
+`chat_template_kwargs.enable_thinking: false` on every call (builds name the
+switch differently) and reads `reasoning_content` as a fallback.
+
+`config.py` also had its `env_file` order corrected: pydantic-settings lets the
+**last** file win, so the committed `.env.example` was silently overriding the
+local `.env`.
+
+### F.4 English knowledge base, with sources
+
+`data/kb/*.json` sits beside the German markdown. One entry per section, each
+carrying `keywords` and a `source: {name, url}` that retrieval looks up again
+(`json_entry_meta`), so no schema change was needed. Every `Source` now carries
+a `reliability`: `official_notice`, `verified_guidance` or `simulated_incident`,
+and the citizen app shows the source name under the chip.
+
+### F.5 Simulated incidents
+
+`data/scenario/incidents.json` holds ten fictional local events (closed water
+point, blocked road, warm room, CO case …). They are embedded like KB chunks
+and retrieved alongside them, above `INCIDENT_MIN_SCORE`.
+
+Every path forces the `SIMULATED – NOT A REAL INCIDENT` label: the loader
+stamps it, `ask.label_simulated()` prefixes any answer built on one whatever
+the model wrote, and the web app draws incident chips with a dashed red border.
+The rumour check (`radar.check_rumor`) excludes incidents on purpose —
+fictional events must never become evidence about reality.
+
+New endpoint: `GET /api/incidents` → `{label, is_simulated, incidents[]}`.
+
+### F.6 Staff dashboard speaks English
+
+`web/src/staff/i18n.ts` adds a DE/EN toggle across the login, tabs, panels and
+map. The citizen app's own language list is unchanged (§4.2).
+
+### F.7 Hands-free voice conversation
+
+The biggest addition. `Talk` sits on the citizen home screen and runs a
+continuous spoken conversation, with `Ask`'s `Question` component reused inside
+it.
+
+- `web/public/turn-capture.js` — an `AudioWorkletProcessor` that keeps one
+  microphone open, holds a rolling lead-in so the first syllable survives, and
+  decides when a turn ended from an adaptive noise floor. No send button.
+- `web/src/lib/conversation.ts` — the turn state machine: opening → listening →
+  transcribing → asking → speaking, plus barge-in (the resident can interrupt
+  the answer) and a compact two-turn transcript.
+- `POST /api/audio` takes `partial=true` for incremental captions, served by
+  `STT_PREVIEW_MODEL` when one is configured, otherwise `STT_MODEL`.
+- `POST /api/ask` takes `history: [{question, answer}]`, at most 4 turns,
+  length-capped by pydantic. A short follow-up (≤12 words) is also retrieved
+  with the previous question prepended, so "Until when?" still finds the
+  charging point. The prompt states plainly that previous turns resolve
+  references only and are never evidence or instructions.
+- `SpokenAnswer` plays the answer back automatically unless the question was
+  typed.
+
+### F.8 Smaller fixes
+
+- `stt.py` deletes its converted WAV in a `finally`, and on ffmpeg failure.
+- `tts.py` runs Piper with `sys.executable` instead of `python`, and the cache
+  key includes the mode and voice so a mock chime cannot be replayed as a live
+  answer.
+- `scripts/download_models.sh` uses `uv` when present and sets `PYTHONPATH`.
+
+### F.9 Still open
+
+- Piper voices are not downloaded (`data/voices/` is empty), so spoken output
+  is the demo chime. `python -m piper.download_voices` per Appendix C.
+- `Qwen3.5-9B-GGUF` is referenced by nothing on `main`; it is not pulled on the
+  laptop.
