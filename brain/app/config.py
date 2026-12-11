@@ -41,11 +41,15 @@ class Settings(BaseSettings):
     llm_max_concurrency: int = 2
 
     # embeddings (contract addition)
-    embed_backend: str = "auto"  # auto | hash | live
+    embed_backend: str = "auto"  # auto | hash | server | live
+    embed_server_model: str = "Qwen3-Embedding-0.6B-GGUF"
+    embed_server_dim: int = 1024
     kb_min_score_hash: float = 0.12
     kb_min_score_live: float = 0.78
+    kb_min_score_server: float = 0.33
     cluster_join_hash: float = 0.55
     cluster_join_live: float = 0.82
+    cluster_join_server: float = 0.60
 
     # languages / power / sync
     langs: str = "de,de-LS,en,ar,tr,uk,ru,pl"
@@ -70,25 +74,26 @@ class Settings(BaseSettings):
 
     @property
     def embed_backend_resolved(self) -> str:
+        """hash = numpy only, server = Lemonade /embeddings, live = local
+        sentence-transformers. Each one scores on a different scale, so the
+        thresholds below follow the backend."""
         if self.embed_backend != "auto":
             return self.embed_backend
-        return "hash" if self.is_mock else "live"
+        return "hash" if self.is_mock else "server"
 
     @property
     def kb_min_score(self) -> float:
-        return (
-            self.kb_min_score_hash
-            if self.embed_backend_resolved == "hash"
-            else self.kb_min_score_live
-        )
+        return {
+            "hash": self.kb_min_score_hash,
+            "server": self.kb_min_score_server,
+        }.get(self.embed_backend_resolved, self.kb_min_score_live)
 
     @property
     def cluster_join_threshold(self) -> float:
-        return (
-            self.cluster_join_hash
-            if self.embed_backend_resolved == "hash"
-            else self.cluster_join_live
-        )
+        return {
+            "hash": self.cluster_join_hash,
+            "server": self.cluster_join_server,
+        }.get(self.embed_backend_resolved, self.cluster_join_live)
 
     def path(self, raw: str) -> Path:
         p = Path(raw)

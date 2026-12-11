@@ -76,15 +76,23 @@ and the USB bundle import including duplicates and the Tom conflict.
 ## Going live (once the models are on disk)
 
 ```bash
-scripts/download_models.sh      # Lemonade models, Piper voices, e5 embeddings
 brew install ffmpeg             # needed for speech-to-text
-# .env: AI_MODE=live
-cd brain && .venv/bin/python -m app.kb.ingest ../data/kb    # re-embed with e5
+# .env: AI_MODE=live, EMBED_BACKEND=server
+cd brain && .venv/bin/python -m app.kb.ingest ../data/kb    # re-embed, 1024 dims
 scripts/run_brain.sh
 ```
 
-The knowledge base **must** be re-ingested: embeddings written by the hash
-backend are not comparable with e5 vectors.
+Nothing has to be installed on the brain machine for this: chat, transcription
+and embeddings all run on the laptop. `scripts/download_models.sh` is only for
+the `live` backend, which puts `sentence-transformers` (~2 GB of PyTorch) and
+Piper voices on this box as well.
+
+The knowledge base **must** be re-ingested after any backend change: hash
+vectors are 256 dims, the server's are 1024, and the scores live on different
+scales — `KB_MIN_SCORE_*` and `CLUSTER_JOIN_*` follow the backend. The server
+cut-offs (0.33 / 0.60) were measured against `data/kb`: off-topic questions
+peak at 0.32, real hits start at 0.35, and the same question in German, English
+and Arabic scores 0.64-0.83 against itself.
 
 ## Lemonade server (AMD laptop)
 
@@ -109,10 +117,12 @@ Three things that bite:
   `reasoning_content`, so every JSON parse fails. `brain/app/ai/llm.py` sends
   `reasoning_effort: "none"` plus `chat_template_kwargs.enable_thinking: false`
   on every call and reads `reasoning_content` as a fallback.
-* **`/embeddings` returns 501** unless llamacpp is started with `--embeddings`.
-  We never call it: embeddings run locally through `sentence-transformers`
-  (`EMBED_BACKEND=live`), or through the hash backend when that is not
-  installed.
+* **`/embeddings` returns 501 for a model labelled `chat`.** Lemonade decides
+  from the model's labels whether to start llama-server in embedding mode, and
+  it reserves `--embeddings`: putting it in `llamacpp.args` is rejected and
+  blocks *every* llamacpp load, chat included. Pull a model that carries the
+  `embeddings` label instead — `lemonade-server pull Qwen3-Embedding-0.6B-GGUF`
+  — and leave `llamacpp.args` empty.
 * **The link is slow.** ~120 ms RTT with 150 ms spikes on venue Wi-Fi, worse as
   the room fills, hence `LLM_TIMEOUT_S=90`.
 

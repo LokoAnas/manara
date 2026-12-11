@@ -3,10 +3,15 @@
 * ``hash``  - no download, pure numpy + hashlib. Token and char-3-gram hashing
               into 256 dims. Deterministic, fast, good enough for retrieval and
               clustering **within one language**. NOT cross-lingual.
+* ``server`` - Lemonade's ``/v1/embeddings`` (Qwen3-Embedding-0.6B, 1024 dims).
+              Cross-lingual, nothing to install locally, but it needs the laptop
+              on the network. Queries carry the Qwen3 instruction prefix,
+              passages go in raw.
 * ``live``  - sentence-transformers ``intfloat/multilingual-e5-small`` with the
-              required ``query: `` / ``passage: `` prefixes. Cross-lingual.
+              required ``query: `` / ``passage: `` prefixes. Cross-lingual, but
+              pulls ~2 GB of PyTorch onto this machine.
 
-Backend selection: ``EMBED_BACKEND`` (auto -> hash in mock, live otherwise).
+Backend selection: ``EMBED_BACKEND`` (auto -> hash in mock, server otherwise).
 Both return L2-normalized float32 arrays, so cosine similarity is a dot product.
 """
 from __future__ import annotations
@@ -16,6 +21,7 @@ import logging
 import math
 import re
 
+import httpx
 import numpy as np
 
 from ..config import settings
@@ -110,6 +116,50 @@ def _live_batch(texts: list[str], prefix: str) -> np.ndarray:
 
 
 # --------------------------------------------------------------------------- #
+# server backend (Lemonade /v1/embeddings)
+# --------------------------------------------------------------------------- #
+# Qwen3-Embedding is instruction-tuned: the query side wants a task line, the
+# passage side goes in bare. Getting this wrong costs a few points of recall.
+QWEN_TASK = (
+    "Instruct: Given a question from a resident at a neighbourhood help point, "
+    "retrieve the passage that answers it\nQuery: "
+)
+
+
+class EmbedError(RuntimeError):
+    """The embedding server could not be reached or refused the request."""
+
+
+def _server_batch(texts: list[str], prefix: str) -> np.ndarray:
+    if not texts:
+        return np.zeros((0, settings.embed_server_dim), dtype=np.float32)
+    url = settings.lemonade_base_url.rstrip("/") + "/embeddings"
+    try:
+        response = httpx.post(
+            url,
+            headers={"Authorization": f"Bearer {settings.lemonade_api_key}"},
+            json={"model": settings.embed_server_model, "input": [prefix + t for t in texts]},
+            timeout=settings.llm_timeout_s,
+        )
+        response.raise_for_status()
+        payload = response.json()
+    except Exception as exc:
+        raise EmbedError(f"embedding request failed: {exc}") from exc
+    try:
+        rows = sorted(payload["data"], key=lambda d: d.get("index", 0))
+        vectors = np.asarray([r["embedding"] for r in rows], dtype=np.float32)
+    except Exception as exc:
+        raise EmbedError(f"unexpected embedding response: {exc}") from exc
+    if vectors.shape[0] != len(texts):
+        raise EmbedError(f"asked for {len(texts)} vectors, got {vectors.shape[0]}")
+    # The server already returns unit vectors, but normalizing again is cheap
+    # and keeps cosine() a plain dot product whatever the model does.
+    norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+    norms[norms < 1e-8] = 1.0
+    return (vectors / norms).astype(np.float32)
+
+
+# --------------------------------------------------------------------------- #
 # public API (§4.7)
 # --------------------------------------------------------------------------- #
 def backend() -> str:
@@ -117,18 +167,29 @@ def backend() -> str:
 
 
 def dim() -> int:
-    return HASH_DIM if backend() == "hash" else 384
+    current = backend()
+    if current == "hash":
+        return HASH_DIM
+    if current == "server":
+        return settings.embed_server_dim
+    return 384
 
 
 def embed_query(texts: list[str]) -> np.ndarray:
-    if backend() == "hash":
+    current = backend()
+    if current == "hash":
         return _hash_batch(texts)
+    if current == "server":
+        return _server_batch(texts, QWEN_TASK)
     return _live_batch(texts, "query: ")
 
 
 def embed_passages(texts: list[str]) -> np.ndarray:
-    if backend() == "hash":
+    current = backend()
+    if current == "hash":
         return _hash_batch(texts)
+    if current == "server":
+        return _server_batch(texts, "")
     return _live_batch(texts, "passage: ")
 
 
