@@ -72,3 +72,39 @@ def test_live_piper_does_not_replay_demo_chime(tmp_path, monkeypatch):
     monkeypatch.setattr(tts.subprocess, "run", synth)
     live = tts._synth("en", "Hello")
     assert live and live != demo
+
+
+def test_history_is_limited_and_typed():
+    from pydantic import ValidationError
+    from app.routers.public import AskIn
+
+    turn = {"question": "When?", "answer": "At noon."}
+    assert AskIn(text="Hi").history == []
+    assert len(AskIn(text="Where?", history=[turn] * 4).history) == 4
+    with pytest.raises(ValidationError):
+        AskIn(text="Where?", history=[turn] * 5)
+    with pytest.raises(ValidationError):
+        AskIn(text="Where?", history=[dict(turn, answer="a" * 1601)])
+
+
+@pytest.mark.asyncio
+async def test_history_resolves_followups_but_is_not_evidence(monkeypatch):
+    from app.modules import ask
+    import json
+
+    history = [{"question": "Where can I charge my phone?", "answer": "The town hall."}]
+    queries = []
+    def lookup(query, k=4):
+        queries.append(query)
+        return []
+
+    monkeypatch.setattr(ask, "retrieve", lookup)
+    prompt = AsyncMock(return_value=ask.AskOut(answer="Invented", used_sources=["notice:999"], confidence=1))
+    monkeypatch.setattr(ask.llm, "run_prompt", prompt)
+    out = await ask.answer_question("What time?", "en", history=history)
+    assert history[0]["question"] in queries[1]
+    assert json.loads(prompt.call_args.args[1]["history"]) == history
+    assert out["suggest_action"] == "ask_staff"
+    assert out["sources"] == []
+    await ask.answer_question("What time?", "en")
+    assert json.loads(prompt.call_args.args[1]["history"]) == []

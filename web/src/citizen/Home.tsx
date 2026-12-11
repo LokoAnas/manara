@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { getNotices, type Notice } from "../lib/api";
 import { useI18n } from "../lib/i18n";
-import { Question } from "./Ask";
+import { Talk } from "./Talk";
 import { Band } from "../components/ui";
 import { Shell } from "../components/Shell";
 
@@ -36,7 +36,7 @@ export function Home() {
         </button>
       ) : null}
 
-      <Question key={lang} compact />
+      <Talk key={lang} />
 
       <nav>
         <Band

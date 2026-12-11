@@ -75,12 +75,24 @@ and the USB bundle import including duplicates and the Tom conflict.
 
 ## Talk on the resident home page
 
-Choose a language, tap the microphone, speak and tap again to stop. Recording
-also ends after 30 seconds. Check or edit the transcript before sending it.
-Voice questions play the answer automatically when the browser allows it.
-Use Read aloud to replay or start manually. Text and sources remain available
-if speech fails. On plain HTTP, choose a recording from the phone or type.
-The captive portal and first-run language picker do not request mic access.
+Choose a language and tap **Start conversation** on the home page.
+The browser requests the microphone once. Speak, then pause for 1.4 seconds
+or tap Send question. Each utterance lasts at most 30 seconds. The browser
+submits the transcript automatically and reads the validated answer aloud.
+Speak over the answer or tap Interrupt to take the next turn. Use headphones
+if the device picks up its own speaker.
+
+The last four exchanges are sent with each follow-up to resolve references.
+Earlier turns are never evidence. The server retrieves current sources and
+keeps the existing emergency and citation checks. Ending the conversation
+clears the browser's turn history. The existing question log is unchanged.
+End conversation, Escape, hiding the page, navigating away or one minute
+of idle listening releases the microphone.
+
+Continuous mode needs localhost or HTTPS and AudioWorklet. On plain HTTP
+the home screen offers an audio file. **Ask a question** retains editable
+dictation, file input and typing. To run the microphone timing tests, use
+`node --test web/tests/turn-capture.test.mjs` from the repository root.
 
 Mock mode returns a sample transcript and a chime. For real speech, run
 Lemonade and install FFmpeg on the host. Existing installations should set

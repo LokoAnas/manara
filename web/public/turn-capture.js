@@ -1,0 +1,71 @@
+// One microphone for listening and interruption. Keep a short rolling lead-in
+// so the first syllable survives the speech detection window.
+class TurnCapture extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.frame = new Float32Array(Math.round(sampleRate * 0.02));
+    this.at = 0;
+    this.noise = 0.003;
+    this.reset("mute");
+    this.port.onmessage = ({ data }) => {
+      if (data === "finish") {
+        if (this.active) this.finish();
+      } else {
+        this.reset(data);
+      }
+    };
+  }
+
+  reset(mode) {
+    this.mode = mode;
+    this.frames = [];
+    this.active = false;
+    this.hits = this.quiet = this.age = this.at = 0;
+  }
+
+  finish() {
+    const samples = new Float32Array(this.frames.length * this.frame.length);
+    this.frames.forEach((frame, i) => samples.set(frame, i * frame.length));
+    this.reset("mute");
+    this.port.postMessage(samples, [samples.buffer]);
+  }
+
+  measure() {
+    this.age++;
+    let energy = 0;
+    for (const sample of this.frame) energy += sample * sample;
+    const rms = Math.sqrt(energy / this.frame.length);
+    const interrupt = this.mode === "speaking";
+    // Let the browser's echo canceller settle when the speaker opens.
+    if (interrupt && this.age < 16) return;
+    const loud = rms > Math.max(interrupt ? 0.035 : 0.009, this.noise * (interrupt ? 4 : 2.6));
+    if (!this.active && !loud) this.noise = 0.97 * this.noise + 0.03 * Math.min(rms, 0.025);
+    this.frames.push(this.frame.slice());
+    if (!this.active) {
+      if (this.frames.length > 18) this.frames.shift();
+      this.hits = loud ? this.hits + 1 : Math.max(0, this.hits - 1);
+      if (this.hits < (interrupt ? 9 : 5)) return;
+      this.active = true;
+      this.mode = "listening";
+      this.port.postMessage("voice");
+    }
+    this.quiet = loud ? 0 : this.quiet + 1;
+    // 1.4 seconds of silence or a maximum 30-second utterance.
+    if (this.quiet >= 70 || this.frames.length >= 1500) this.finish();
+  }
+
+  process(inputs) {
+    const channel = inputs[0]?.[0];
+    if (!channel || this.mode === "mute") return true;
+    for (const sample of channel) {
+      this.frame[this.at++] = sample;
+      if (this.at === this.frame.length) {
+        this.at = 0;
+        this.measure();
+        if (this.mode === "mute") break;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor("turn-capture", TurnCapture);
