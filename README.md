@@ -82,6 +82,10 @@ submits the transcript automatically and reads the validated answer aloud.
 Speak over the answer or tap Interrupt to take the next turn. Use headphones
 if the device picks up its own speaker.
 
+After each pause, the transcript shows the recognized question while the
+answer is being prepared. It keeps the latest exchange and a brief preview
+of the previous one on screen until the conversation ends.
+
 The last four exchanges are sent with each follow-up to resolve references.
 Earlier turns are never evidence. The server retrieves current sources and
 keeps the existing emergency and citation checks. Ending the conversation

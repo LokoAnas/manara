@@ -5,6 +5,7 @@ import { wav } from "./turnAudio";
 type Turn = { question: string; answer: string };
 export type ConversationView = {
   phase: "opening" | "listening" | "voice" | "transcribing" | "thinking" | "preparing" | "speaking";
+  previous?: Turn;
   question?: string;
   result?: AskResult;
   simulated?: boolean;
@@ -116,7 +117,10 @@ export class Conversation {
       if (signal.aborted) return;
       const question = data.transcript.trim();
       if (!question) return this.listen("talk.failed");
-      this.show({ phase: "thinking", question, simulated: data.simulated, result: undefined });
+      this.show({
+        phase: "thinking", question, simulated: data.simulated,
+        previous: this.history[this.history.length - 1], result: undefined,
+      });
       const result = await request<AskResult>("/api/ask", {
         method: "POST", signal, headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: question, lang: this.lang, history: this.history }),

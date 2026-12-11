@@ -74,11 +74,30 @@ export function Talk() {
           )}
           {view.warning && <p role="alert">{t(view.warning)}</p>}
           {view.simulated && <p className="font-bold">{t("app.simulated")}</p>}
-          {view.question && <p className="border-s-4 border-beacon ps-3 text-muted">{view.question}</p>}
+          {view.question && (
+            <section aria-label={t("talk.transcript")} className="space-y-2 [overflow-wrap:anywhere]">
+              <h2 className="text-sm font-extrabold uppercase tracking-wide text-muted">{t("talk.transcript")}</h2>
+              {view.previous && (
+                <div className="border-s-4 border-sheet ps-3 text-base leading-snug text-muted">
+                  <p className="line-clamp-1"><strong>{t("talk.you")} · </strong><bdi>{view.previous.question}</bdi></p>
+                  <p className="line-clamp-2"><strong>{t("app.title")} · </strong><bdi>{view.previous.answer}</bdi></p>
+                </div>
+              )}
+              <div aria-live="polite" className="space-y-2 leading-snug">
+                <p className="border-s-4 border-beacon ps-3">
+                  <strong>{t("talk.you")} · </strong><bdi>{view.question}</bdi>
+                </p>
+                {answer && (
+                  <div className={emergency ? "border-4 border-alarm p-3" : "border-s-4 border-signal ps-3"}>
+                    {emergency && <h3 className="font-bold text-alarm">{t("ask.emergency_title")}</h3>}
+                    <p className="whitespace-pre-line"><strong>{t("app.title")} · </strong><bdi>{answer.answer}</bdi></p>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
           {answer && (
-            <div className={emergency ? "border-4 border-alarm p-3" : "space-y-2"}>
-              {emergency && <h2 className="text-alarm">{t("ask.emergency_title")}</h2>}
-              <p className="whitespace-pre-line text-xl leading-snug">{answer.answer}</p>
+            <div className="space-y-2">
               {answer.sources.map((s) => <p key={s.id} className="font-bold">{t("ask.sources")}: {s.title}</p>)}
               {(emergency || answer.suggest_action === "report_need") && (
                 <PrimaryButton tone="alarm" onClick={() => navigate("/need")}>{t("ask.report_need")}</PrimaryButton>
