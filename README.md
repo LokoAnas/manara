@@ -1,34 +1,32 @@
-# Leuchtfeuer
+# Manara — Leuchtfeuer
 
-Offline AI hub for a Berlin *Katastrophenschutz-Leuchtturm*. During a blackout
-the mobile network dies within about 30 minutes. People walk to the Leuchtturm,
-join an open Wi-Fi from a Raspberry Pi, and get a website that answers questions
-in 8 languages, takes help requests, and signs up volunteers. A laptop next to
-it runs the AI. No internet, no cloud, no app to install.
+Offline AI help desk for a Berlin *Katastrophenschutz-Leuchtturm*. During a
+blackout the mobile network dies within about 30 minutes. People walk to the
+Leuchtturm, join the laptop's open Wi-Fi, and get a website that answers
+questions in 8 languages, takes help requests, and signs up volunteers. One
+laptop does all of it: hotspot, web server and AI. No internet, no cloud,
+no app to install.
 
 Full specification: [`LEUCHTFEUER_PLAN.md`](LEUCHTFEUER_PLAN.md) (WP0–WP13).
 
 ## State of the build
 
-Everything that does not need a downloaded model is implemented and running in
-**mock mode** (`AI_MODE=mock`): the whole demo script of PLAN §2 plays end to
-end with fake-but-correctly-shaped AI answers.
+WP0-WP13 are built, and the whole PLAN §2 demo runs **live** (`AI_MODE=live`)
+against the Lemonade server on the AMD laptop: real answers, real speech
+recognition, real cross-lingual retrieval.
 
-| Works today (no models) | Needs models later |
+| Running live | Still mocked |
 |---|---|
-| server, database, live updates, config | answer wording (WP2) |
-| knowledge base + retrieval | need extraction from free text (WP3) |
-| triage, dedupe, address lookup | translation + real speech (WP5) |
-| helper matching, scores, routes | rumour claim check + correction wording (WP6) |
-| announcement pipeline, number guard, flyer + QR | situation report wording (WP7) |
-| question clustering, trending, spike alert | |
-| battery mode, export/import with signatures | |
-| citizen web app (8 languages, RTL, offline) | |
-| staff dashboard, situation report, map | |
+| answer wording, need extraction, rumour checks, situation report (Gemma-4) | speech output — Piper voices are not downloaded, so `speak()` returns a chime |
+| speech-to-text in 8 languages (Whisper-Large-v3-Turbo) | |
+| cross-lingual retrieval and question clustering (Qwen3-Embedding, 1024 dims) | |
+| triage, dedupe, address lookup, helper matching, routes | |
+| announcement pipeline, number guard, flyer + QR | |
+| trending questions, spike alert, battery mode, USB export/import | |
+| citizen web app (8 languages, RTL, offline), staff dashboard, Berlin map | |
 
-The five remaining items are thin adapters behind
-`llm.run_prompt(...)` / `embed(...)` / `speak(...)` / `transcribe(...)`.
-Going live is a config switch plus a re-ingest, not a rewrite.
+`AI_MODE=mock` still works everywhere with no server and no models: the same
+demo plays end to end with fake-but-correctly-shaped answers.
 
 ## Quick start (mock mode, nothing to download but the base libraries)
 
@@ -56,13 +54,14 @@ curl -X POST localhost:8081/api/demo/seed  -H 'X-Staff-Pin: 4711'
 
 > **Port note:** `.env.example` uses the contract port **8080**. The local
 > `.env` uses **8081** because another service already listens on 8080 on this
-> machine. The Pi's nginx proxies to 8080 — set it back before the demo.
+> machine. On the venue laptop the Brain itself serves the phones on 8080 —
+> it mounts the built `web/dist`, so `npm run dev` is for development only.
 
 ## Checks
 
 ```bash
 brain/.venv/bin/python scripts/check_env.py        # ffmpeg, Lemonade, voices, DB
-cd brain && .venv/bin/python -m pytest tests -q    # 58 unit tests
+cd brain && .venv/bin/python -m pytest tests -q    # 77 unit tests
 brain/.venv/bin/python scripts/smoke_test.py       # the whole PLAN §2 demo
 brain/.venv/bin/python scripts/eval_retrieval.py   # 25-question retrieval eval
 brain/.venv/bin/python scripts/kb_demo.py          # English KB + SIMULATED incidents, 12 sample questions
@@ -109,11 +108,13 @@ The shared text model applies to all prompts on the selected power profile.
 
 ```dotenv
 AI_MODE=live
-LLM_MODEL_PERFORMANCE=Qwen3.5-9B-GGUF
-LLM_MODEL_SAVER=Qwen3.5-4B-GGUF
+LEMONADE_BASE_URL=http://192.168.51.233:13305/api/v1
+LLM_MODEL_PERFORMANCE=Gemma-4-E2B-it-GGUF
+LLM_MODEL_SAVER=Qwen3-1.7B-GGUF
 STT_MODEL=Whisper-Large-v3-Turbo
-EMBED_MODEL=intfloat/multilingual-e5-small
-EMBED_BACKEND=auto
+EMBED_BACKEND=server
+EMBED_SERVER_MODEL=Qwen3-Embedding-0.6B-GGUF
+EMBED_SERVER_DIM=1024
 PIPER_VOICES_DIR=./data/voices
 ```
 
@@ -184,7 +185,7 @@ brain/app/      FastAPI service
 web/src/        Vite + React + TS + Tailwind (one build, two apps)
   citizen/      resident screens      staff/   control room
   lib/          api, i18n, ws, recorder, offline queue
-pi/             access point, DNS catch-all, nginx, deploy script
+pi/             unused: the Raspberry Pi variant of the plan, kept for reference
 data/kb/        knowledge base (German, written from public guidance)
 data/scenario/  streets, notices, needs, helpers, question wave, .lfb bundle
 scripts/        run, check, download models, smoke test, eval, power measurement
@@ -204,12 +205,15 @@ every figure on the dashboard.
 
 ## Honest limits
 
-- **The hash embedder is not cross-lingual.** In mock mode an Arabic question
-  will not retrieve a German knowledge-base chunk; active notices are always
-  included as sources, so the demo still answers correctly. Real cross-lingual
-  retrieval arrives with `intfloat/multilingual-e5-small`.
-- **Mock audio is a chime, not speech.** It exists so the play buttons, the
-  audio polling and "play all" are demoable. Piper replaces it unchanged.
+- **The hash embedder is not cross-lingual.** It is the mock-mode fallback
+  only: an Arabic question will not retrieve a German knowledge-base chunk, and
+  active notices are always included as sources, so the demo still answers
+  correctly. Live runs use Qwen3-Embedding, which is cross-lingual (the same
+  question in German, English and Arabic scores 0.64-0.83 against itself).
+- **Speech output is still a chime.** The Piper voices in Appendix C are not
+  downloaded, so `data/voices/` is empty and `speak()` falls back to the demo
+  tone in live mode too. The play buttons, audio polling and "play all" are
+  wired and work; dropping the `.onnx` voices in place is the whole fix.
 - **Translations in `web/src/i18n/`** for ar, tr, uk, ru, pl are drafts
   (`"_checked": false` in each file). Have a speaker read at least the home,
   ask and need screens before the demo.
@@ -217,7 +221,8 @@ every figure on the dashboard.
   approximate coordinates and invented house numbers.
 - **All scenario content is fictional** — notices, cases, helpers, the Steglitz
   bundle. Seeded rows are marked `simuliert` in the dashboard.
-- **`pi/` is untested** — written from the plan, no Raspberry Pi here.
+- **`pi/` is unused and untested** — the laptop serves the Wi-Fi and the site
+  directly for the hackathon; the folder is kept for the Pi variant of the plan.
 - **Battery runtimes are estimates** until `scripts/measure_power.md` is run;
   the UI labels them *Schätzung* until `RUNTIME_MEASURED_ON` is set.
 
